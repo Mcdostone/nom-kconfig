@@ -1,0 +1,22 @@
+[package]
+name = "nom-kconfig-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nom-kconfig = { path = ".." }
+
+[[bin]]
+name = "parse_kconfig"
+path = "fuzz_targets/parse_kconfig.rs"
+test = false
+doc = false
+bench = false
+
+# Keeps this crate out of the main workspace: it only builds with a nightly toolchain.
+[workspace]
