@@ -11,6 +11,7 @@
 [![codecov](https://codecov.io/gh/Mcdostone/nom-kconfig/branch/main/graph/badge.svg?token=QF0CRBCO2C)](https://codecov.io/gh/Mcdostone/nom-kconfig)
 [![Minimum supported rust version: 1.65.0 or plus](https://img.shields.io/badge/MSRV-1.65.0+-lightgray.svg?logo=rust)](https://github.com/rust-bakery/nom#rust-version-requirements-msrv)
 [![crates.io Version](https://img.shields.io/crates/v/nom-kconfig.svg?logo=crate)](https://crates.io/crates/nom-kconfig)
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/Mcdostone/nom-kconfig?utm_source=badge)
 
 
 
@@ -77,6 +78,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{:?}", kconfig);
     Ok(())
 }
+```
+
+## Benchmarks
+
+The benchmarks in [`benches/`](./benches) parse Kconfig files from a subset of the Linux 6.4.10 sources.
+They run on every pull request with [CodSpeed](https://codspeed.io), which reports performance changes.
+
+```bash
+cargo bench --bench my_benchmark
+
+# With the CodSpeed CLI (https://codspeed.io/docs/cli)
+cargo install cargo-codspeed
+cargo codspeed build -m simulation --bench my_benchmark
+codspeed run -m simulation -- cargo codspeed run --bench my_benchmark
 ```
 
 ## Resources

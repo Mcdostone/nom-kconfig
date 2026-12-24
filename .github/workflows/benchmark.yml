@@ -1,22 +1,31 @@
 name: Benchmark
 
 on:
-  pull_request:
+  push:
     branches:
       - main
+  pull_request:
+  # Lets CodSpeed trigger runs on past commits to build the initial history.
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  RUSTFLAGS: "-D warnings"
   RUST_CHANNEL: stable
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
 
 jobs:
   benchmark:
     name: Benchmark
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
+      contents: read # required for actions/checkout
+      id-token: write # required for OIDC authentication with CodSpeed
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
         with:
@@ -29,8 +38,13 @@ jobs:
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
-      - uses: boa-dev/criterion-compare-action@adfd3a94634fe2041ce5613eb7df09d247555b87 # ratchet:boa-dev/criterion-compare-action@v3
+      - uses: taiki-e/install-action@3d7d7cd5ac7f994c1892ae0c06165095b9139094
         with:
-          benchName: my_benchmark
-          branchName: main
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tool: cargo-codspeed
+      - name: Build the benchmarks
+        run: cargo codspeed build -m simulation --bench my_benchmark
+      - name: Run the benchmarks
+        uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # ratchet:CodSpeedHQ/action@v5.8.3
+        with:
+          mode: simulation
+          run: cargo codspeed run --bench my_benchmark
