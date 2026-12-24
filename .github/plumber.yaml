@@ -85,6 +85,7 @@ github:
         - zizmorcore/zizmor-action
         - obi1kenobi/cargo-semver-checks-action
         - boa-dev/criterion-compare-action
+        - CodSpeedHQ/action
         - houseabsolute/actions-rust-cross
         - crate-ci/typos
         - rust-lang/crates-io-auth-action
