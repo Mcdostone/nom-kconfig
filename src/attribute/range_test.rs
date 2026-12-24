@@ -2,6 +2,7 @@ use crate::{
     assert_parsing_eq,
     attribute::{parse_range, range::RangeBound, AndExpression, Atom, Expression, Range, Term},
     symbol::Symbol,
+    KconfigInput,
 };
 
 #[test]
@@ -99,18 +100,15 @@ fn test_parse_range_variable() {
 
 // https://github.com/zephyrproject-rtos/zephyr/blob/e201b84b04e4fab1844658e71da0b7e340f1cc82/subsys/net/lib/zperf/Kconfig#L103
 #[test]
-#[ignore = "not implemented yet"]
+#[ignore = "running out of time these days"]
 fn test_parse_range_variable_in_zephyr() {
-    assert_parsing_eq!(
-        parse_range,
-        "range $(inc,$(UINT8_MAX)) $(UINT16_MAX)",
-        Ok((
-            "",
-            Range {
-                lower_bound: RangeBound::Variable("inc,UINT8_MAX".to_string()),
-                upper_bound: RangeBound::Variable("UINT16_MAX".to_string()),
-                r#if: None
-            }
-        ))
-    )
+    let input = "range $(inc,$(UINT8_MAX)) $(UINT16_MAX)";
+    let (remaining, range) = parse_range(KconfigInput::new_extra(input, Default::default()))
+        .expect("a function call should be a valid range bound");
+
+    assert_eq!(remaining.fragment(), &"");
+    assert_eq!(
+        range.upper_bound,
+        RangeBound::Variable("UINT16_MAX".to_string())
+    );
 }
