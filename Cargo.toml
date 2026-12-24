@@ -28,7 +28,7 @@ serde = { version = "1.0.230", features = ["derive"], optional = true }
 tracing = { version = "0.1.45", features = ["log"], optional = true }
 
 [dev-dependencies]
-criterion = { version = "0.5.1", features = ["html_reports"] }
+criterion = { package = "codspeed-criterion-compat", version = "6.1.0", features = ["html_reports"] }
 proptest = "1"
 walkdir = "2.5.1"
 reqwest = { version = "0.13.4", features = ["blocking"] }
