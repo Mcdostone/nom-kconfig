@@ -33,6 +33,14 @@ pub fn take_until_unbalanced(
             index += n + 1;
         }
 
+        // no closing delimiter on this line
+        if delimiter_counter == 0 {
+            return Err(nom::Err::Error(Error::from_error_kind(
+                i,
+                ErrorKind::TakeUntil,
+            )));
+        }
+
         // we split just before the last double quote
         index -= 1;
         // Last delimiter is the string delimiter

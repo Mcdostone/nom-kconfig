@@ -288,7 +288,7 @@ fn test_expression_to_string() {
         .to_string()
     );
     assert_eq!(
-        r#""A string with "double quotes"""#,
+        r#"'A string with "double quotes"'"#,
         Expression::Term(AndExpression::Term(Term::Atom(Atom::Symbol(
             Symbol::Constant(ConstantSymbol::String(
                 r#"A string with "double quotes""#.to_string()

@@ -16,3 +16,5 @@ linux-*
 linux-6.18.4
 AGENTS.md
 !.github/plumber.yaml
+
+tests/properties.proptest-regressions
