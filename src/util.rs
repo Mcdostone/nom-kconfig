@@ -9,6 +9,9 @@ use nom::{
     AsChar, Compare, IResult, Input, Parser,
 };
 
+#[cfg(feature = "kconfiglib")]
+use nom::combinator::verify;
+
 use crate::KconfigInput;
 
 /// ignores comments
@@ -33,10 +36,7 @@ where
         (),
         many0(alt((
             // TODO 3.0.19/drivers/staging/iio/light/Kconfig, backslash??
-            preceded(
-                alt((tag("#"), tag("\\#"))),
-                terminated(not_line_ending, alt((line_ending, eof))),
-            ),
+            preceded(alt((tag("#"), tag("\\#"))), comment_text),
             multispace1,
             // TODO linux v3.2, in file /drivers/dma/Kconfig
             tag(" "),
@@ -44,6 +44,28 @@ where
     )
     .parse(input)
 }
+
+/// Parses the text of a comment up to the end of the line, and returns its last line.
+///
+/// Like kconfiglib, a comment line ending with a backslash continues on the next line.
+fn comment_text<I, E: ParseError<I>>(input: I) -> IResult<I, I, E>
+where
+    I: Clone + Input,
+    I: Compare<&'static str>,
+    <I as Input>::Item: AsChar,
+{
+    #[cfg(feature = "kconfiglib")]
+    let (input, _) = many0(terminated(
+        verify(not_line_ending, |line: &I| {
+            line.iter_elements().last().map(AsChar::as_char) == Some('\\')
+        }),
+        line_ending,
+    ))
+    .parse(input)?;
+
+    terminated(not_line_ending, alt((line_ending, eof))).parse(input)
+}
+
 /// Gets rid of comments, spaces, tabs and newlines.
 ///
 /// # Example

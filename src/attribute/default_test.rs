@@ -220,3 +220,23 @@ fn test_default_attribute_dt_node() {
         ))
     )
 }
+
+// https://github.com/zephyrproject-rtos/zephyr/blob/04d9fb10f443670eb3f261d683533b9cd5933ad0/subsys/instrumentation/Kconfig#L136-L137
+#[test]
+fn test_parse_default_string_with_line_continuation() {
+    assert_parsing_eq!(
+        parse_default,
+        "default \"arch_irq_unlock,\\\n\t\tk_cycle_get_64\"",
+        Ok((
+            "",
+            DefaultAttribute {
+                expression: Expression::Term(AndExpression::Term(Term::Atom(Atom::Symbol(
+                    Symbol::Constant(ConstantSymbol::String(
+                        "arch_irq_unlock,\t\tk_cycle_get_64".to_string()
+                    ))
+                )))),
+                r#if: None
+            }
+        ))
+    )
+}
