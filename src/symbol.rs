@@ -166,6 +166,8 @@ impl Display for ConstantSymbol {
             },
             ConstantSymbol::Integer(i) => write!(f, "{}", i),
             ConstantSymbol::Hex(h) => write!(f, "{}", h),
+            // The parser has no escape sequence, so a string holding a `"` needs single quotes.
+            ConstantSymbol::String(s) if s.contains('"') => write!(f, "'{}'", s),
             ConstantSymbol::String(s) => write!(f, "\"{}\"", s),
             ConstantSymbol::Tristate(t) => write!(f, "{}", t),
         }

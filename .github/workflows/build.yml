@@ -108,7 +108,7 @@ jobs:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
       - name: Check lockfile is updated
-        run: cargo update --locked -Z min-publish-age
+        run: cargo update --locked
         env:
           # TODO: Remove RUSTC_BOOTSTRAP and -Z once min-publish-age is stable.
           RUSTC_BOOTSTRAP: "1"
