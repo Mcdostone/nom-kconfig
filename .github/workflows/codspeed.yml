@@ -28,7 +28,7 @@ jobs:
       contents: read
       id-token: write # Authentication with CodSpeed
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -37,7 +37,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Install cargo-codspeed
         run: cargo install cargo-codspeed --locked --version 6.1.0
       - name: Build the benchmarks

@@ -22,7 +22,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: 'true' # needed to push the new changelog
           fetch-tags: 'true'
@@ -34,7 +34,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - id: release
         run: echo "version=v$(cargo pkgid --manifest-path Cargo.toml | cut -d '#' -f2)" >> "$GITHUB_OUTPUT"
       - name: Install git-cliff
@@ -64,7 +64,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.token || secrets.GITHUB_TOKEN }}
 
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           ref: "changelog/${{ env.VERSION }}"
           persist-credentials: false
