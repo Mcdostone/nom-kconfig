@@ -71,8 +71,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - run: curl -fsSL https://raw.githubusercontent.com/getplumber/plumber/main/.plumber.yaml -o .plumber.yaml
-      - uses: getplumber/plumber@665ca06af5d0d2836fd4fcaf68d3ff9671067fb6
+      - uses: getplumber/plumber@5af465042dd0f62daaecc670b7cae4c32100179e # v0.7.38
         with:
           config-file: .github/plumber.yaml
           upload-sarif: "true"
