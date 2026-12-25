@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
@@ -20,7 +21,15 @@ fn kernel_directory() -> PathBuf {
 
 /// Loads a file upfront, so that reading it is not part of the measurement.
 fn load(kernel_directory: &Path, file: &Path) -> (KconfigFile, String) {
-    let kconfig_file = KconfigFile::new(kernel_directory.to_path_buf(), file.to_path_buf());
+    // `lib/Kconfig.debug` sources `arch/$(SRCARCH)/Kconfig.debug`. A file that cannot be found is
+    // silently parsed as an empty one.
+    let variables = HashMap::from([("SRCARCH", "x86")]);
+    let kconfig_file = KconfigFile::new_with_vars(
+        kernel_directory.to_path_buf(),
+        file.to_path_buf(),
+        &variables,
+        &HashMap::new(),
+    );
     let content = kconfig_file
         .read_to_string()
         .unwrap_or_else(|e| panic!("cannot read {}: {e}", file.display()));
