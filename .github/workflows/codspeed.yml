@@ -38,8 +38,9 @@ jobs:
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
-      - name: Install cargo-codspeed
-        run: cargo install cargo-codspeed --locked --version 6.1.0
+      - uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc
+        with:
+          tool: cargo-codspeed@6.1.0
       - name: Build the benchmarks
         run: cargo codspeed build
       - name: Run the benchmarks
