@@ -53,7 +53,7 @@ deserialize = ["dep:serde"]
 
 [package.metadata.typos]
 files.extend-exclude = [
-    "benches/linux-6.4.10"
+    "benches/linux"
 ]
 
 [workspace.metadata.release]
