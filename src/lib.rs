@@ -29,6 +29,9 @@
 pub mod attribute;
 pub mod entry;
 pub mod error;
+mod expand;
+#[cfg(feature = "external-functions")]
+pub mod external_functions;
 pub mod kconfig;
 pub mod kconfig_file;
 pub mod string;
@@ -48,6 +51,8 @@ pub type KconfigInput<'a> = LocatedSpan<&'a str, KconfigFile>;
 
 #[cfg(test)]
 pub mod error_test;
+#[cfg(all(test, feature = "external-functions"))]
+mod external_functions_test;
 #[cfg(test)]
 pub mod kconfig_file_test;
 #[cfg(test)]

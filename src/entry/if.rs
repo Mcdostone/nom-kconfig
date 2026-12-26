@@ -12,6 +12,7 @@ use serde::Serialize;
 
 use crate::{
     attribute::expression::{parse_if_expression, Expression},
+    expand::expand_line,
     util::ws,
     KconfigInput,
 };
@@ -54,7 +55,7 @@ pub struct If {
 pub fn parse_if(input: KconfigInput) -> IResult<KconfigInput, If> {
     map(
         pair(
-            ws(parse_if_expression),
+            ws(|i| expand_line(i, parse_if_expression)),
             terminated(cut(many0(parse_entry)), ws(tag("endif"))),
         ),
         |(condition, entries)| If { condition, entries },

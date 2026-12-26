@@ -22,6 +22,11 @@ use crate::{
     util::{parse_until_eol, ws},
     KconfigInput,
 };
+#[cfg(feature = "external-functions")]
+use crate::{
+    expand::{expand_text, take_logical_line},
+    util::ws_comment,
+};
 
 #[derive(Debug, PartialEq, Clone)]
 #[cfg_attr(feature = "hash", derive(Hash))]
@@ -105,6 +110,11 @@ pub fn parse_variable_identifier(input: KconfigInput) -> IResult<KconfigInput, V
 }
 
 pub fn parse_variable_assignment(input: KconfigInput) -> IResult<KconfigInput, VariableAssignment> {
+    #[cfg(feature = "external-functions")]
+    if !input.extra.external_functions.is_empty() {
+        return parse_expanded_variable_assignment(input);
+    }
+
     let (mut remaining, assignment) = map(
         (
             ws(parse_variable_identifier),
@@ -125,6 +135,52 @@ pub fn parse_variable_assignment(input: KconfigInput) -> IResult<KconfigInput, V
         .extra
         .add_local_var(assignment.identifier.raw(), assignment.right.raw());
     Ok((remaining, assignment))
+}
+
+/// `:=` expands the value immediately, whereas `=` keeps it as is until the variable is used.
+/// `+=` appends to an existing variable, or behaves like `=`.
+#[cfg(feature = "external-functions")]
+fn parse_expanded_variable_assignment(
+    input: KconfigInput,
+) -> IResult<KconfigInput, VariableAssignment> {
+    let (input, identifier) = ws(parse_variable_identifier).parse(input)?;
+    let (input, operator) = ws(parse_assign).parse(input)?;
+    let (input, _) = ws_comment(input)?;
+    let (mut remaining, line) = take_logical_line(&input);
+
+    let name = identifier.raw();
+    let previous = match operator {
+        "+=" => input.extra.var(&name),
+        _ => None,
+    };
+    let text = if operator == ":=" || previous.is_some() {
+        expand_text(&input, line.trim(), false)?
+    } else {
+        line.trim().to_string()
+    };
+    let right = match parse_value(KconfigInput::new_extra(&text, input.extra.clone())) {
+        Ok((_, value)) => value,
+        Err(_) => Value::Literal(text.clone()),
+    };
+
+    // The original text of a function call matters, spaces are part of the arguments.
+    let value = match &right {
+        Value::FunctionCall(_) => text.clone(),
+        value => value.raw(),
+    };
+    let value = match previous {
+        Some(previous) => format!("{previous} {value}"),
+        None => value,
+    };
+    remaining.extra.add_local_var(name, value);
+    Ok((
+        remaining,
+        VariableAssignment {
+            identifier,
+            operator: operator.to_string(),
+            right,
+        },
+    ))
 }
 
 pub fn parse_assign(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, &str> {

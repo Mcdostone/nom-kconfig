@@ -13,6 +13,7 @@ use serde::Serialize;
 use crate::{
     attribute::{parse_default, DefaultAttribute},
     entry::config::parse_config_symbol,
+    expand::expand_attribute,
     util::ws,
     KconfigInput,
 };
@@ -31,10 +32,10 @@ pub fn parse_configdefault(input: KconfigInput) -> IResult<KconfigInput, ConfigD
     map(
         pair(
             preceded(ws(tag("configdefault")), ws(parse_config_symbol)),
-            many1(parse_default),
+            many1(|i| expand_attribute(i, parse_default)),
         ),
         |(symbol, default_attributes)| ConfigDefault {
-            symbol: symbol.to_string(),
+            symbol,
             default_attributes,
         },
     )

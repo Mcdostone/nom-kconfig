@@ -79,6 +79,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+## External functions
+
+Some projects like Zephyr call python functions from their Kconfig files. With the `external-functions` feature, you can provide the equivalent functions in rust. Calls are replaced by their results before being parsed:
+
+```rust
+use nom_kconfig::{external_functions::ExternalFunctions, KconfigFile};
+
+fn normalize_upper(args: &[String]) -> Result<String, String> {
+    let [value] = args else {
+        return Err(format!("expected 1 argument, got {}", args.len()));
+    };
+    Ok(value
+        .replace(|c: char| !c.is_ascii_alphanumeric(), "_")
+        .to_uppercase())
+}
+
+let functions = ExternalFunctions::new().with("normalize_upper", normalize_upper);
+let kconfig_file = KconfigFile::new(root_dir, file).with_external_functions(functions);
+```
+
+Calls to functions you don't provide are left untouched.
+
 ## Resources
  - https://www.kernel.org/doc/html/next/kbuild/kconfig-language.html
  - https://doc.coreboot.org/getting_started/kconfig.html

@@ -2,23 +2,15 @@ use crate::entry::source::JoinPathMode;
 use crate::{entry::Source, util::ws, KconfigInput};
 use nom::{bytes::complete::tag, IResult, Parser};
 
-use nom::{branch::alt, sequence::delimited};
-
-use crate::{
-    entry::source::{expand_source_files, parse_filepath, parse_source_kconfig},
-    util::wsi,
-};
+use crate::entry::source::{expand_source_files, parse_quoted_filepath, parse_source_kconfig};
 
 pub type RSource = Source;
 
 #[allow(dead_code)]
 pub fn parse_rsource(input: KconfigInput) -> IResult<KconfigInput, RSource> {
     let (input, _) = ws(tag("rsource")).parse(input)?;
-    let (mut input, file) = wsi(alt((
-        delimited(tag("\""), parse_filepath, tag("\"")),
-        parse_filepath,
-    )))
-    .parse(input)?;
+    let (mut input, file) = parse_quoted_filepath(input)?;
+    let file = file.as_str();
 
     let expanded_files = expand_source_files(input.clone(), file, JoinPathMode::Relative)?;
     let mut sources = vec![];

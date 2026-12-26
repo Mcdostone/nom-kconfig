@@ -9,10 +9,12 @@ mod source;
 
 use nom::{
     branch::alt,
+    bytes::complete::tag,
     character::complete::{alphanumeric1, one_of},
     combinator::{cut, map, recognize},
     error::{Error, ErrorKind, ParseError},
     multi::many1,
+    sequence::delimited,
     IResult, Parser,
 };
 
@@ -25,8 +27,12 @@ pub use source::{parse_source, Source};
 #[cfg(feature = "debug")]
 use tracing::{debug, error};
 
+use crate::{
+    expand::expand_line,
+    util::{ws, wsi},
+    Kconfig, KconfigFile,
+};
 use crate::{kconfig::private_parse_kconfig, KconfigInput};
-use crate::{util::ws, Kconfig, KconfigFile};
 
 #[cfg(feature = "glob-wildcard")]
 pub use glob::glob;
@@ -55,6 +61,19 @@ pub(crate) fn parse_filepath(input: KconfigInput<'_>) -> IResult<KconfigInput<'_
         |d| d.fragment().to_owned(),
     )
     .parse(input)
+}
+
+fn parse_quoted_filepath(input: KconfigInput) -> IResult<KconfigInput, String> {
+    expand_line(input, |i| {
+        map(
+            wsi(alt((
+                delimited(tag("\""), parse_filepath, tag("\"")),
+                parse_filepath,
+            ))),
+            |file| file.to_string(),
+        )
+        .parse(i)
+    })
 }
 
 #[allow(clippy::type_complexity)]
