@@ -193,6 +193,69 @@ fn test_parse_function_call_special_backtick() {
 }
 
 #[test]
+fn test_parse_function_call_single_quotes() {
+    assert_parsing_eq!(
+        parse_function_call,
+        "$(shell,echo 'hello world')",
+        Ok((
+            "",
+            FunctionCall {
+                name: "shell".to_string(),
+                parameters: vec!(Parameter {
+                    tokens: vec!(
+                        ExpressionToken::Literal("echo".to_string()),
+                        ExpressionToken::Space,
+                        ExpressionToken::SingleQuotes("hello world".to_string())
+                    )
+                })
+            }
+        ))
+    )
+}
+
+#[test]
+fn test_parse_function_call_instruction() {
+    assert_parsing_eq!(
+        parse_function_call,
+        "$(as-instr,call %P1(foo))",
+        Ok((
+            "",
+            FunctionCall {
+                name: "as-instr".to_string(),
+                parameters: vec!(Parameter {
+                    tokens: vec!(
+                        ExpressionToken::Literal("call".to_string()),
+                        ExpressionToken::Space,
+                        ExpressionToken::Literal("%P1(foo)".to_string())
+                    )
+                })
+            }
+        ))
+    )
+}
+
+#[test]
+fn test_parse_function_call_env_variable() {
+    assert_parsing_eq!(
+        parse_function_call,
+        "$(shell,echo $HOME)",
+        Ok((
+            "",
+            FunctionCall {
+                name: "shell".to_string(),
+                parameters: vec!(Parameter {
+                    tokens: vec!(
+                        ExpressionToken::Literal("echo".to_string()),
+                        ExpressionToken::Space,
+                        ExpressionToken::Literal("$HOME".to_string())
+                    )
+                })
+            }
+        ))
+    )
+}
+
+#[test]
 fn test_parameter_to_string() {
     assert_eq!(
         Parameter {

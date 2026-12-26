@@ -156,6 +156,8 @@ mod requires_test;
 #[cfg(test)]
 mod select_test;
 #[cfg(test)]
+mod string_test;
+#[cfg(test)]
 mod transitional_test;
 #[cfg(test)]
 mod visible_test;
