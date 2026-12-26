@@ -1,5 +1,5 @@
 use crate::Attribute;
-use crate::{util::ws, KconfigInput};
+use crate::{expand::expand_attribute, util::ws, KconfigInput};
 use nom::sequence::pair;
 use nom::Parser;
 use nom::{
@@ -19,6 +19,10 @@ use std::fmt::Display;
 use super::{parse_expression, parse_if_attribute, parse_prompt_value, Expression};
 
 pub fn parse_type(input: KconfigInput) -> IResult<KconfigInput, Attribute> {
+    expand_attribute(input, parse_type_inner)
+}
+
+fn parse_type_inner(input: KconfigInput) -> IResult<KconfigInput, Attribute> {
     map(
         pair(
             ws(alt((

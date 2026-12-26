@@ -4,11 +4,14 @@ use serde::Deserialize;
 #[cfg(feature = "serialize")]
 use serde::Serialize;
 
-use crate::{attribute::parse_prompt_value, util::ws, KconfigInput};
+use crate::{attribute::parse_prompt_value, expand::expand_line, util::ws, KconfigInput};
 
 pub fn parse_main_menu(input: KconfigInput) -> IResult<KconfigInput, MainMenu> {
     map(
-        pair(ws(tag("mainmenu")), ws(parse_prompt_value)),
+        pair(
+            ws(tag("mainmenu")),
+            ws(|i| expand_line(i, parse_prompt_value)),
+        ),
         |(_, prompt)| MainMenu {
             prompt: prompt.to_string(),
         },
