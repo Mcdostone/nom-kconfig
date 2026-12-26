@@ -14,7 +14,7 @@ use serde::Serialize;
 use crate::{
     attribute::{
         depends_on::DependsOn, parse_depends_on, parse_prompt_value, parse_visible,
-        visible::Visible, Attribute,
+        visible::Visible,
     },
     util::ws,
     KconfigInput,
@@ -38,10 +38,16 @@ pub struct Menu {
     pub entries: Vec<Entry>,
 }
 
-fn parse_menu_attributes(input: KconfigInput) -> IResult<KconfigInput, Vec<Attribute>> {
+/// The only attributes allowed in a menu block.
+enum MenuAttribute {
+    DependsOn(DependsOn),
+    Visible(Visible),
+}
+
+fn parse_menu_attributes(input: KconfigInput) -> IResult<KconfigInput, Vec<MenuAttribute>> {
     many0(alt((
-        map(ws(parse_depends_on), Attribute::DependsOn),
-        map(ws(parse_visible), Attribute::Visible),
+        map(ws(parse_depends_on), MenuAttribute::DependsOn),
+        map(ws(parse_visible), MenuAttribute::Visible),
     )))
     .parse(input)
 }
@@ -59,9 +65,8 @@ pub fn parse_menu(input: KconfigInput) -> IResult<KconfigInput, Menu> {
             };
             for attribute in attributes {
                 match attribute {
-                    Attribute::Visible(a) => menu.visible = Some(a),
-                    Attribute::DependsOn(a) => menu.depends_on.push(a),
-                    _ => (),
+                    MenuAttribute::Visible(a) => menu.visible = Some(a),
+                    MenuAttribute::DependsOn(a) => menu.depends_on.push(a),
                 }
             }
             menu
