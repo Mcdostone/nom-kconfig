@@ -4,7 +4,8 @@ use crate::{
     attribute::{r#type::Type, Attribute, Expression},
     entry::{Value, VariableAssignment},
     error::{Error, ErrorKind},
-    external_functions::ExternalFunctions,
+    expand::expand_line,
+    external_functions::{expand, ExternalFunctions},
     parse_kconfig, Entry, Kconfig, KconfigFile, KconfigInput,
 };
 
@@ -267,6 +268,78 @@ fn test_function_error() {
         ErrorKind::ExternalFunction("normalize_upper: expected 1 argument, got 2".to_string())
     );
     assert_eq!(error.line, 3);
+}
+
+#[test]
+fn test_function_error_in_expanded_text() {
+    let functions = functions().with(
+        "nested",
+        |_| Ok("config $(normalize_upper,a,b)".to_string()),
+    );
+    let file = file(&[]).with_external_functions(functions);
+    let content = "config A\n\tbool\n$(nested)\n";
+    let error = parse_kconfig(KconfigInput::new_extra(content, file)).unwrap_err();
+    assert_eq!(
+        error.kind,
+        ErrorKind::ExternalFunction("normalize_upper: expected 1 argument, got 2".to_string())
+    );
+    assert_eq!(error.line, 3);
+}
+
+#[test]
+fn test_expand_text() {
+    let file = file(&[
+        ("X", "a"),
+        ("UNRESOLVED", "$(shell,ls)"),
+        ("second", "$(2)"),
+    ]);
+    for (text, expected) in [
+        ("${X} $(X)", "a a"),
+        ("$(normalize_upper,${X})", "A"),
+        // missing arguments of a macro are empty
+        ("[$(second,1)]", "[]"),
+        // unknown variables and functions
+        ("${UNKNOWN} $(X)", "${UNKNOWN} a"),
+        ("${UNRESOLVED} $(X)", "${UNRESOLVED} a"),
+        ("$($(shell,ls),1) $(X)", "$($(shell,ls),1) a"),
+        // not macros
+        ("$(X) $ $X", "a $ $X"),
+        ("$(X) $(X", "a $(X"),
+        ("$(X) $((X)", "a $((X)"),
+        ("$(X) ${X", "a ${X"),
+        // escaped characters
+        (r"\$(X) $(X)", r"\$(X) a"),
+        (r"\É $(X)", r"\É a"),
+        (r"$(X) \", r"a \"),
+        (r#""\" # $(X)" # $(X)"#, r#""\" # a" # $(X)"#),
+    ] {
+        assert_eq!(expand(&file, text, true).as_deref(), Ok(expected), "{text}");
+    }
+}
+
+#[test]
+fn test_errors_in_expanded_text_point_to_the_original_line() {
+    let error_line = |content: &str, text: &'static str| {
+        let functions = ExternalFunctions::new().with("text", move |_| Ok(text.to_string()));
+        let file = file(&[]).with_external_functions(functions);
+        parse_kconfig(KconfigInput::new_extra(content, file))
+            .unwrap_err()
+            .line
+    };
+    let symbol = "config A\n\tbool\nconfig $(text)\n\tbool\n";
+    assert_eq!(error_line(symbol, "B C"), 3);
+    assert_eq!(error_line(symbol, "\"B\""), 3);
+    let entry = "config A\n\tbool\n$(text)\n";
+    assert_eq!(error_line(entry, "not an entry"), 3);
+    assert_eq!(error_line(entry, "menu \"unterminated\""), 3);
+}
+
+#[test]
+fn test_incomplete_is_propagated() {
+    let result = expand_line::<(), _>(KconfigInput::new_extra("$(yes)", file(&[])), |_| {
+        Err(nom::Err::Incomplete(nom::Needed::Unknown))
+    });
+    assert_eq!(result, Err(nom::Err::Incomplete(nom::Needed::Unknown)));
 }
 
 #[test]
