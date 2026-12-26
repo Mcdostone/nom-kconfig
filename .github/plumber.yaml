@@ -40,7 +40,6 @@ github:
       trustedOwners:
         - actions
         - github
-        - actions-rust-lang
 
     # ===========================================
     # Actions must come from authorized sources
@@ -76,7 +75,6 @@ github:
         - anchore/scan-action
         - codecov/codecov-action
         - taiki-e/install-action
-        - actions-rust-lang/setup-rust-toolchain
         - EmbarkStudios/cargo-deny-action
         - Swatinem/rust-cache
         - lycheeverse/lychee-action
@@ -85,7 +83,6 @@ github:
         - zizmorcore/zizmor-action
         - obi1kenobi/cargo-semver-checks-action
         - CodSpeedHQ/action
-        - houseabsolute/actions-rust-cross
         - crate-ci/typos
         - rust-lang/crates-io-auth-action
 
