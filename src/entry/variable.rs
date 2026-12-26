@@ -156,3 +156,20 @@ fn test_parse_value() {
         ))
     );
 }
+
+#[test]
+fn test_value_raw() {
+    assert_eq!(Value::Literal("hello".to_string()).raw(), "hello");
+    assert_eq!(
+        Value::ExpandedVariable("$(BOARD)".to_string()).raw(),
+        "$(BOARD)"
+    );
+    assert_eq!(
+        Value::FunctionCall(FunctionCall {
+            name: "shell".to_string(),
+            parameters: vec![],
+        })
+        .raw(),
+        "$(shell)"
+    );
+}
