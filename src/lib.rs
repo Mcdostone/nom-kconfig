@@ -47,6 +47,10 @@ use nom_locate::LocatedSpan;
 pub type KconfigInput<'a> = LocatedSpan<&'a str, KconfigFile>;
 
 #[cfg(test)]
+pub mod error_test;
+#[cfg(test)]
+pub mod kconfig_file_test;
+#[cfg(test)]
 pub mod kconfig_test;
 #[cfg(test)]
 pub mod lib_test;
