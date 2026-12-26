@@ -1,15 +1,15 @@
 /// An rsource statement is available for including files specified with a relative path.
 /// The path is relative to the directory of the Kconfig file that contains the rsource statement.
 /// <https://docs.zephyrproject.org/latest/build/kconfig/extensions.html>
-use nom::{branch::alt, bytes::complete::tag, sequence::delimited, IResult, Parser};
+use nom::{bytes::complete::tag, IResult, Parser};
 
 use crate::{
     entry::{
-        source::{expand_source_files, parse_filepath, parse_source_kconfig, JoinPathMode},
+        source::{expand_source_files, parse_quoted_filepath, parse_source_kconfig, JoinPathMode},
         Source,
     },
     kconfig::Kconfig,
-    util::{ws, wsi},
+    util::ws,
     KconfigInput,
 };
 
@@ -17,11 +17,8 @@ pub type OrSource = Source;
 
 pub fn parse_orsource(input: KconfigInput) -> IResult<KconfigInput, OrSource> {
     let (input, _) = ws(tag("orsource")).parse(input)?;
-    let (mut input, file) = wsi(alt((
-        delimited(tag("\""), parse_filepath, tag("\"")),
-        parse_filepath,
-    )))
-    .parse(input)?;
+    let (mut input, file) = parse_quoted_filepath(input)?;
+    let file = file.as_str();
     let expanded_files = expand_source_files(input.clone(), file, JoinPathMode::Relative)?;
     let mut sources = vec![];
 

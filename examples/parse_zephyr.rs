@@ -1,5 +1,7 @@
 use std::{collections::HashMap, fs};
 
+#[cfg(feature = "external-functions")]
+use nom_kconfig::external_functions::ExternalFunctions;
 use nom_kconfig::KconfigFile;
 
 mod parsing;
@@ -28,16 +30,6 @@ fn main() -> std::io::Result<()> {
     let binary_dir = destination.join("build").join("zephyr");
     let _ = fs::create_dir_all(&binary_dir);
 
-    let _ = fs::write(destination.join("boards").join("Kconfig.v2"), "");
-    //let _ = fs::write(
-    //    destination.join("drivers/modem/hl78xx/hl78xx_evt_monitor/Kconfig.hl78xx_evt_monitor"),
-    //    "",
-    //);
-    //let _ = fs::write(
-    //    destination.join("subsys/logging/Kconfig.template.log_config_inherit"),
-    //    "",
-    //);
-
     let kconfig_file = KconfigFile::new_with_vars(
         destination.clone(),
         destination.join("Kconfig"),
@@ -47,11 +39,30 @@ fn main() -> std::io::Result<()> {
                 "KCONFIG_BINARY_DIR",
                 binary_dir.display().to_string().as_str(),
             ),
+            #[cfg(feature = "external-functions")]
+            ("BOARD", "qemu_x86"),
+            #[cfg(feature = "external-functions")]
+            ("BOARD_QUALIFIERS", "atom"),
         ]),
         &HashMap::default(),
     );
 
+    #[cfg(feature = "external-functions")]
+    let kconfig_file = kconfig_file
+        .with_external_functions(ExternalFunctions::new().with("normalize_upper", normalize_upper));
+
     parsing::parse_kconfig_file(kconfig_file)?;
 
     Ok(())
+}
+
+/// Translation of <https://github.com/zephyrproject-rtos/zephyr/blob/main/scripts/kconfig/kconfigfunctions.py>
+#[cfg(feature = "external-functions")]
+fn normalize_upper(args: &[String]) -> Result<String, String> {
+    let [value] = args else {
+        return Err(format!("expected 1 argument, got {}", args.len()));
+    };
+    Ok(value
+        .replace(|c: char| !c.is_ascii_alphanumeric(), "_")
+        .to_uppercase())
 }

@@ -9,6 +9,7 @@ use crate::{
         depends_on::{parse_depends_on, DependsOn},
         prompt::parse_prompt_value,
     },
+    expand::{expand_attribute, expand_line},
     util::ws,
     KconfigInput,
 };
@@ -27,8 +28,8 @@ pub fn parse_comment(input: KconfigInput) -> IResult<KconfigInput, Comment> {
     map(
         (
             ws(tag("comment")),
-            ws(parse_prompt_value),
-            many0(ws(parse_depends_on)),
+            ws(|i| expand_line(i, parse_prompt_value)),
+            many0(ws(|i| expand_attribute(i, parse_depends_on))),
         ),
         |(_, prompt, dependencies)| Comment {
             prompt: prompt.to_string(),

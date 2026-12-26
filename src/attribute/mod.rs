@@ -29,6 +29,7 @@ use serde::Serialize;
 
 use crate::{
     attribute::{depends_on::DependsOn, transitional::parse_transitional},
+    expand::expand_attribute,
     util::ws,
     KconfigInput,
 };
@@ -84,6 +85,10 @@ pub fn parse_attributes(input: KconfigInput) -> IResult<KconfigInput, Vec<Attrib
 }
 
 pub fn parse_attribute(input: KconfigInput) -> IResult<KconfigInput, Attribute> {
+    expand_attribute(input, parse_attribute_inner)
+}
+
+fn parse_attribute_inner(input: KconfigInput) -> IResult<KconfigInput, Attribute> {
     alt((
         map(ws(parse_prompt), Attribute::Prompt),
         map(ws(parse_help), Attribute::Help),

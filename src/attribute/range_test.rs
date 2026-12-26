@@ -1,8 +1,5 @@
 use crate::{
-    assert_parsing_eq,
-    attribute::{parse_range, range::RangeBound, AndExpression, Atom, Expression, Range, Term},
-    symbol::Symbol,
-    KconfigInput,
+    KconfigInput, assert_parsing_eq, attribute::{AndExpression, Atom, Expression, ExpressionToken, FunctionCall, Parameter, Range, Term, parse_range, range::RangeBound}, symbol::Symbol,
 };
 
 #[test]
@@ -58,6 +55,12 @@ fn test_range_bound_to_string() {
         RangeBound::Variable("UINT8_MAX".to_string()).to_string(),
         "$(UINT8_MAX)"
     );
+    let (_, range) = parse_range(KconfigInput::new_extra(
+        "range $(inc,1) 5",
+        Default::default(),
+    ))
+    .unwrap();
+    assert_eq!(range.to_string(), "$(inc, 1) 5");
 }
 
 // https://github.com/u-boot/u-boot/blob/e2fa3e570f83ab0f9ce667ddaec9dc738bcf05b9/board/ti/common/Kconfig#L15
@@ -114,15 +117,22 @@ fn test_parse_range_variable() {
 
 // https://github.com/zephyrproject-rtos/zephyr/blob/e201b84b04e4fab1844658e71da0b7e340f1cc82/subsys/net/lib/zperf/Kconfig#L103
 #[test]
-#[ignore = "running out of time these days"]
 fn test_parse_range_variable_in_zephyr() {
-    let input = "range $(inc,$(UINT8_MAX)) $(UINT16_MAX)";
-    let (remaining, range) = parse_range(KconfigInput::new_extra(input, Default::default()))
-        .expect("a function call should be a valid range bound");
-
-    assert_eq!(remaining.fragment(), &"");
-    assert_eq!(
-        range.upper_bound,
-        RangeBound::Variable("UINT16_MAX".to_string())
-    );
+    assert_parsing_eq!(
+        parse_range,
+        "range $(inc,$(UINT8_MAX)) $(UINT16_MAX)",
+        Ok((
+            "",
+            Range {
+                lower_bound: RangeBound::FunctionCall(FunctionCall {
+                    name: "inc".to_string(),
+                    parameters: vec![Parameter {
+                        tokens: vec![ExpressionToken::Variable("UINT8_MAX".to_string())]
+                    }]
+                }),
+                upper_bound: RangeBound::Variable("UINT16_MAX".to_string()),
+                r#if: None
+            }
+        ))
+    )
 }

@@ -14,6 +14,7 @@ use serde::Serialize;
 
 use crate::{
     attribute::{parse_attribute, r#type::parse_type, Attribute},
+    expand::expand_line,
     util::ws,
     KconfigInput,
 };
@@ -40,20 +41,19 @@ macro_rules! generic_config_parser {
                 map(pair(ws(tag($tag)), ws(parse_config_symbol)), |(_, id)| id),
                 many0(ws(alt(($fn, parse_attribute)))),
             ),
-            |(symbol, attributes)| $t {
-                symbol: symbol.to_string(),
-                attributes,
-            },
+            |(symbol, attributes)| $t { symbol, attributes },
         )
     }};
 }
 
-pub(crate) fn parse_config_symbol(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, &str> {
-    map(
-        recognize(ws(many1(alt((alphanumeric1, recognize(one_of("-_"))))))),
-        |d: KconfigInput| d.fragment().to_owned(),
-    )
-    .parse(input)
+pub(crate) fn parse_config_symbol(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, String> {
+    expand_line(input, |i| {
+        map(
+            recognize(ws(many1(alt((alphanumeric1, recognize(one_of("-_"))))))),
+            |d: KconfigInput| d.fragment().to_string(),
+        )
+        .parse(i)
+    })
 }
 
 pub fn parse_config(input: KconfigInput) -> IResult<KconfigInput, Config> {
@@ -62,10 +62,7 @@ pub fn parse_config(input: KconfigInput) -> IResult<KconfigInput, Config> {
             preceded(ws(tag("config")), ws(parse_config_symbol)),
             many0(ws(alt((parse_type, parse_attribute)))),
         ),
-        |(symbol, attributes)| Config {
-            symbol: symbol.to_string(),
-            attributes,
-        },
+        |(symbol, attributes)| Config { symbol, attributes },
     )
     .parse(input)
 }

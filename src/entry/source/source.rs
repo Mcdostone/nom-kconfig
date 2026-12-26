@@ -1,4 +1,4 @@
-use nom::{branch::alt, bytes::complete::tag, sequence::delimited, IResult, Parser};
+use nom::{bytes::complete::tag, IResult, Parser};
 #[cfg(feature = "deserialize")]
 use serde::Deserialize;
 #[cfg(feature = "serialize")]
@@ -7,9 +7,9 @@ use serde::Serialize;
 #[cfg(feature = "glob-wildcard")]
 use crate::entry::source::{expand_source_files, JoinPathMode};
 use crate::{
-    entry::source::{parse_filepath, parse_source_kconfig},
+    entry::source::{parse_quoted_filepath, parse_source_kconfig},
     kconfig::Kconfig,
-    util::{ws, wsi},
+    util::ws,
     KconfigInput,
 };
 
@@ -24,11 +24,8 @@ pub struct Source {
 
 pub fn parse_source(input: KconfigInput) -> IResult<KconfigInput, Source> {
     let (input, _) = ws(tag("source")).parse(input)?;
-    let (mut input, file) = wsi(alt((
-        delimited(tag("\""), parse_filepath, tag("\"")),
-        parse_filepath,
-    )))
-    .parse(input)?;
+    let (mut input, file) = parse_quoted_filepath(input)?;
+    let file = file.as_str();
 
     #[cfg(feature = "glob-wildcard")]
     {
