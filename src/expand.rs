@@ -42,8 +42,8 @@ where
     #[cfg(feature = "external-functions")]
     if !input.extra.external_functions.is_empty() {
         let (start, _) = ws_comment(input.clone())?;
-        let after_keyword =
-            start.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || "-_".contains(c));
+        let is_keyword = |c: char| c.is_ascii_alphanumeric() || "-_".contains(c);
+        let after_keyword = start.trim_start_matches(is_keyword);
         let is_assignment = ["=", ":=", "+="]
             .iter()
             .any(|operator| after_keyword.trim_start().starts_with(operator));
@@ -101,14 +101,12 @@ fn expand<'a>(
 #[cfg(feature = "external-functions")]
 pub(crate) fn take_logical_line<'a>(input: &KconfigInput<'a>) -> (KconfigInput<'a>, String) {
     let content = *input.fragment();
-    let end = content
-        .match_indices('\n')
-        .map(|(index, _)| index)
-        .find(|index| {
-            let line = &content[..*index];
-            !line.strip_suffix('\r').unwrap_or(line).ends_with('\\')
-        })
-        .unwrap_or(content.len());
+    let is_end = |index: &usize| {
+        let line = &content[..*index];
+        !line.strip_suffix('\r').unwrap_or(line).ends_with('\\')
+    };
+    let mut newlines = content.match_indices('\n').map(|(index, _)| index);
+    let end = newlines.find(is_end).unwrap_or(content.len());
     (
         input.take_from(end),
         content[..end].replace("\\\r\n", "").replace("\\\n", ""),
