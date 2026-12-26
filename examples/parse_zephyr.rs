@@ -30,18 +30,6 @@ fn main() -> std::io::Result<()> {
     let binary_dir = destination.join("build").join("zephyr");
     let _ = fs::create_dir_all(&binary_dir);
 
-    // This file can only be parsed if the python function `normalize_upper` is available.
-    #[cfg(not(feature = "external-functions"))]
-    let _ = fs::write(destination.join("boards").join("Kconfig.v2"), "");
-    //let _ = fs::write(
-    //    destination.join("drivers/modem/hl78xx/hl78xx_evt_monitor/Kconfig.hl78xx_evt_monitor"),
-    //    "",
-    //);
-    //let _ = fs::write(
-    //    destination.join("subsys/logging/Kconfig.template.log_config_inherit"),
-    //    "",
-    //);
-
     let kconfig_file = KconfigFile::new_with_vars(
         destination.clone(),
         destination.join("Kconfig"),
