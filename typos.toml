@@ -1,3 +1,6 @@
+[files]
+extend-exclude = ["benches/linux/"]
+
 [default.extend-words]
 osource = "osource"
 rsource = "rsource"
