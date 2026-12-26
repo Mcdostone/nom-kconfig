@@ -16,6 +16,7 @@ use crate::{
         depends_on::DependsOn, parse_depends_on, parse_prompt_value, parse_visible,
         visible::Visible,
     },
+    expand::{expand_attribute, expand_line},
     util::ws,
     KconfigInput,
 };
@@ -46,8 +47,14 @@ enum MenuAttribute {
 
 fn parse_menu_attributes(input: KconfigInput) -> IResult<KconfigInput, Vec<MenuAttribute>> {
     many0(alt((
-        map(ws(parse_depends_on), MenuAttribute::DependsOn),
-        map(ws(parse_visible), MenuAttribute::Visible),
+        map(
+            ws(|i| expand_attribute(i, parse_depends_on)),
+            MenuAttribute::DependsOn,
+        ),
+        map(
+            ws(|i| expand_attribute(i, parse_visible)),
+            MenuAttribute::Visible,
+        ),
     )))
     .parse(input)
 }
@@ -56,7 +63,10 @@ pub fn parse_menu(input: KconfigInput) -> IResult<KconfigInput, Menu> {
     let (input, mut menu) = map(
         preceded(
             ws(tag("menu")),
-            pair(ws(parse_prompt_value), ws(parse_menu_attributes)),
+            pair(
+                ws(|i| expand_line(i, parse_prompt_value)),
+                ws(parse_menu_attributes),
+            ),
         ),
         |(prompt, attributes)| {
             let mut menu = Menu {
