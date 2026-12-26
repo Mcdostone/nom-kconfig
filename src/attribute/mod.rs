@@ -140,6 +140,8 @@ mod help_test;
 #[cfg(test)]
 mod imply_test;
 #[cfg(test)]
+mod macro_test;
+#[cfg(test)]
 mod mod_test;
 #[cfg(test)]
 mod modules_test;
