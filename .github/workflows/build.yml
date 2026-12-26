@@ -28,7 +28,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -38,7 +38,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Run cargo check
         run: cargo check --all-features --locked --release --all
 
@@ -49,7 +49,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -59,8 +59,8 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@3d7d7cd5ac7f994c1892ae0c06165095b9139094
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc
         with:
           tool: cargo-hack
       - run: cargo hack check --feature-powerset --no-dev-deps
@@ -78,13 +78,16 @@ jobs:
           - beta
           - nightly
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # ratchet:actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          toolchain: ${{ matrix.rust }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - name: Install Rust
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+        env:
+          RUST_CHANNEL: ${{ matrix.rust }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Run cargo build
         run: cargo build
 
@@ -96,7 +99,7 @@ jobs:
       contents: read
     if: ${{ github.actor != 'dependabot[bot]' }}
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -106,7 +109,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Check lockfile is updated
         run: cargo update --locked
 
@@ -117,7 +120,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -127,7 +130,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Run cargo clippy
         run: cargo clippy --all-targets --all-features -- --deny warnings
 
@@ -138,7 +141,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -148,7 +151,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # ratchet:EmbarkStudios/cargo-deny-action@v2
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # ratchet:EmbarkStudios/cargo-deny-action@v2
         with:
           command: check all
 
@@ -159,7 +162,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -169,7 +172,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Run cargo fmt
         run: cargo fmt --all -- --check
 
@@ -180,11 +183,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
-      - uses: bnjbvr/cargo-machete@ac30a525c0a8d163a92d727b3ff079ee3f6ecb08 # ratchet:bnjbvr/cargo-machete@main
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+      - uses: bnjbvr/cargo-machete@679a7de36f4215f0c03343a5fffc7aa54a307fdb # ratchet:bnjbvr/cargo-machete@main
 
   tests:
     needs: check
@@ -193,14 +196,17 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # ratchet:actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          toolchain: stable
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@3d7d7cd5ac7f994c1892ae0c06165095b9139094
+      - name: Install Rust
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+        env:
+          RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc
         with:
           tool: nextest
       - run: cargo nextest run --locked --all-features
@@ -225,7 +231,7 @@ jobs:
           - zephyr
           - acrn
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -235,7 +241,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - run: cargo run --all-features --example parse_${{ matrix.project }} > /dev/null
         env:
           RUST_BACKTRACE: full
@@ -247,7 +253,7 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -257,7 +263,7 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Build documentation
         run: cargo doc --no-deps --document-private-items --verbose
       - name: Run documentation tests
@@ -270,7 +276,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Install Rust
@@ -280,8 +286,8 @@ jobs:
           rustup default ${RUST_CHANNEL}
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
-      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # ratchet:Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@3d7d7cd5ac7f994c1892ae0c06165095b9139094
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc
         with:
           tool: cargo-shear
       - name: Run cargo Shear
@@ -294,10 +300,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411 # ratchet:lycheeverse/lychee-action@v2
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # ratchet:lycheeverse/lychee-action@v2
         name: Link Checker
         # https://github.com/lycheeverse/lychee/issues/1405
         with:
@@ -311,11 +317,11 @@ jobs:
       contents: read
     steps:
       - name: Checkout Actions Repository
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check spelling of the project
-        uses: crate-ci/typos@7b04f660f4ee4f048d18fd341887cf28dfbedfe2 # ratchet:crate-ci/typos@master
+        uses: crate-ci/typos@b41eb62e9a8096c9ba6636e2365d3f56018a203c # ratchet:crate-ci/typos@master
 
   cargo-deny:
     name: Cargo deny
@@ -324,10 +330,10 @@ jobs:
       contents: read
     needs: [check]
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # ratchet:EmbarkStudios/cargo-deny-action@v2
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # ratchet:EmbarkStudios/cargo-deny-action@v2
 
   build-for-targets:
     name: Build for targets
@@ -358,11 +364,24 @@ jobs:
             target: x86_64-pc-windows-msvc
             features: "--all-features"
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: houseabsolute/actions-rust-cross@f481cb5e0110765615313e2177ce12a99bf26bbd # ratchet:houseabsolute/actions-rust-cross@v1
+      - name: Install Rust
+        shell: bash
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+          rustup target add "${TARGET}"
+        env:
+          RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
+          TARGET: ${{ matrix.platforms.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
         with:
-          target: ${{ matrix.platforms.target }}
-          args: "--locked ${{ matrix.platforms.features }}"
-          strip: false
+          key: ${{ matrix.platforms.target }}
+      - name: Build
+        shell: bash
+        run: cargo build --locked --target "${TARGET}" ${FEATURES}
+        env:
+          TARGET: ${{ matrix.platforms.target }}
+          FEATURES: ${{ matrix.platforms.features }}

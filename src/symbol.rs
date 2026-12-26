@@ -74,9 +74,6 @@ pub fn parse_symbol(input: KconfigInput) -> IResult<KconfigInput, Symbol> {
         map(parse_non_constant_symbol, |c: &str| {
             Symbol::NonConstant(c.to_string())
         }),
-        map(all_consuming(parse_constant_string), |c| {
-            Symbol::Constant(c)
-        }),
     ))
     .parse(first_word.1)?;
     Ok((first_word.0, ok.1))
@@ -90,7 +87,7 @@ pub fn parse_constant_int(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, 
 }
 
 pub fn parse_constant_bool(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, ConstantSymbol> {
-    ws(private_parse_constant_bool).parse(input)
+    ws(map(parse_bool, ConstantSymbol::Boolean)).parse(input)
 }
 
 pub fn parse_constant_hex(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, ConstantSymbol> {
@@ -115,10 +112,9 @@ pub fn parse_constant_tristate(
 ) -> IResult<KconfigInput<'_>, ConstantSymbol> {
     ws(alt((
         map(char('m'), |_| ConstantSymbol::Tristate(Tristate::Module)),
-        map(parse_constant_bool, |c| match c {
-            ConstantSymbol::Boolean(true) => ConstantSymbol::Tristate(Tristate::Yes),
-            ConstantSymbol::Boolean(false) => ConstantSymbol::Tristate(Tristate::No),
-            _ => ConstantSymbol::Tristate(Tristate::No),
+        map(parse_bool, |b| match b {
+            true => ConstantSymbol::Tristate(Tristate::Yes),
+            false => ConstantSymbol::Tristate(Tristate::No),
         }),
     )))
     .parse(input)
@@ -136,14 +132,8 @@ pub fn parse_non_constant_symbol(input: KconfigInput<'_>) -> IResult<KconfigInpu
     .parse(input)
 }
 
-fn private_parse_constant_bool(
-    input: KconfigInput<'_>,
-) -> IResult<KconfigInput<'_>, ConstantSymbol> {
-    alt((
-        map(char('y'), |_| ConstantSymbol::Boolean(true)),
-        map(char('n'), |_| ConstantSymbol::Boolean(false)),
-    ))
-    .parse(input)
+fn parse_bool(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, bool> {
+    alt((map(char('y'), |_| true), map(char('n'), |_| false))).parse(input)
 }
 
 #[cfg(feature = "display")]
@@ -166,6 +156,8 @@ impl Display for ConstantSymbol {
             },
             ConstantSymbol::Integer(i) => write!(f, "{}", i),
             ConstantSymbol::Hex(h) => write!(f, "{}", h),
+            // The parser has no escape sequence, so a string holding a `"` needs single quotes.
+            ConstantSymbol::String(s) if s.contains('"') => write!(f, "'{}'", s),
             ConstantSymbol::String(s) => write!(f, "\"{}\"", s),
             ConstantSymbol::Tristate(t) => write!(f, "{}", t),
         }

@@ -16,9 +16,30 @@ pub fn parse_string(input: KconfigInput) -> IResult<KconfigInput, String> {
             delimited(tag("'"), take_until_unbalanced('\''), tag("'")),
             delimited(tag("\""), take_until_unbalanced('"'), tag("\"")),
         )),
-        |d| d.fragment().to_string(),
+        |d| join_continued_lines(d.fragment()),
     )
     .parse(input)
+}
+
+/// Removes each backslash + newline, as kconfiglib does. The indentation of the next line is kept.
+fn join_continued_lines(text: &str) -> String {
+    text.replace("\\\r\n", "").replace("\\\n", "")
+}
+
+/// Returns the index of the end of the line where the string is closed.
+/// The search only goes on to the next line when the current one ends with a backslash.
+fn find_end_of_string_line(input: &str, delimiter: char) -> usize {
+    let mut start = 0;
+    while let Some(offset) = input[start..].find('\n') {
+        let end = start + offset;
+        let line = &input[start..end];
+        let is_continued = line.strip_suffix('\r').unwrap_or(line).ends_with('\\');
+        if line.contains(delimiter) || !is_continued {
+            return end;
+        }
+        start = end + 1;
+    }
+    input.len()
 }
 
 pub fn take_until_unbalanced(
@@ -28,10 +49,7 @@ pub fn take_until_unbalanced(
         let mut index: usize = 0;
         let mut delimiter_counter = 0;
 
-        let end_of_line = match &i.find('\n') {
-            Some(e) => *e,
-            None => i.len(),
-        };
+        let end_of_line = find_end_of_string_line(i.fragment(), delimiter);
 
         while let Some(n) = &i[index..end_of_line].find(delimiter) {
             delimiter_counter += 1;
@@ -77,11 +95,9 @@ fn take_until_first_word_end(
 ) -> impl Fn(KconfigInput) -> IResult<KconfigInput, KconfigInput> {
     move |i: KconfigInput| {
         let input = *i.fragment();
-        let end_of_line = input.find('\n').unwrap_or(input.len());
-        let search_start = 0;
+        let end_of_line = find_end_of_string_line(input, delimiter);
 
-        if let Some(offset) = input[search_start..end_of_line].find(delimiter) {
-            let index = search_start + offset;
+        if let Some(index) = input[..end_of_line].find(delimiter) {
             return Ok(i.take_split(index));
         }
 

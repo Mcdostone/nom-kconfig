@@ -288,7 +288,7 @@ fn test_expression_to_string() {
         .to_string()
     );
     assert_eq!(
-        r#""A string with "double quotes"""#,
+        r#"'A string with "double quotes"'"#,
         Expression::Term(AndExpression::Term(Term::Atom(Atom::Symbol(
             Symbol::Constant(ConstantSymbol::String(
                 r#"A string with "double quotes""#.to_string()
@@ -380,6 +380,19 @@ fn test_expression_constant_and_non_constant() {
             ))))
         ))
     )
+}
+
+#[test]
+fn test_compare_expression_with_macro_to_string() {
+    assert_eq!(
+        CompareExpression {
+            left: CompareOperand::Symbol(Symbol::NonConstant("ARCH".to_string())),
+            operator: CompareOperator::Equal,
+            right: CompareOperand::Macro(Macro::Variable("SRCARCH".to_string())),
+        }
+        .to_string(),
+        "ARCH = $(SRCARCH)"
+    );
 }
 
 // https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/tree/init/Kconfig?h=next-20260403#n91
