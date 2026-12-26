@@ -1,0 +1,19 @@
+BOARD_STRING := $(normalize_upper,$(BOARD))
+BOARD_TARGET_STRING := $(normalize_upper,$(BOARD)/$(BOARD_QUALIFIERS))
+name = old
+
+config BOARD_$(BOARD_STRING)
+	def_bool y
+	help
+	  Kconfig symbol identifying the board.
+
+config BOARD_$(BOARD_TARGET_STRING)
+	def_bool y
+	help
+	  Kconfig symbol identifying the board target.
+
+config BOARD_QUALIFIERS
+	string
+	default "$(BOARD_QUALIFIERS)"
+
+osource "$(KCONFIG_BOARD_DIR)/Kconfig.$(BOARD)"

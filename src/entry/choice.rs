@@ -107,6 +107,11 @@ pub fn parse_named_choice(input: KconfigInput) -> IResult<KconfigInput, Choice> 
 
 #[cfg(feature = "named-choice")]
 pub fn parse_choice_name(input: KconfigInput) -> IResult<KconfigInput, String> {
+    crate::expand::expand_line(input, parse_choice_name_inner)
+}
+
+#[cfg(feature = "named-choice")]
+fn parse_choice_name_inner(input: KconfigInput) -> IResult<KconfigInput, String> {
     alt((
         map(
             recognize(ws(many1(alt((alphanumeric1, recognize(one_of("._"))))))),

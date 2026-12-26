@@ -31,6 +31,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::{fs, io};
 
+#[cfg(feature = "external-functions")]
+use crate::external_functions::ExternalFunctions;
+
 /// Represents a Kconfig file.
 /// It stores the kernel root directory because we need this information when a [`source`](https://www.kernel.org/doc/html/next/kbuild/kconfig-language.html#kconfig-syntax) keyword is met.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -42,7 +45,9 @@ pub struct KconfigFile {
     /// Externally-specified variables to use when including child source files
     pub global_vars: Rc<HashMap<String, String>>,
     pub local_vars: Rc<HashMap<String, String>>,
-    pub external_functions: Rc<HashMap<String, String>>,
+    /// Rust functions called when a macro is met.
+    #[cfg(feature = "external-functions")]
+    pub external_functions: ExternalFunctions,
     pub depth: usize,
     pub parent_file: Option<PathBuf>,
 }
@@ -54,7 +59,8 @@ impl KconfigFile {
             file,
             global_vars: Rc::new(HashMap::new()),
             local_vars: Rc::new(HashMap::new()),
-            external_functions: Rc::new(HashMap::new()),
+            #[cfg(feature = "external-functions")]
+            external_functions: ExternalFunctions::default(),
             depth: 0,
             parent_file: None,
         }
@@ -81,15 +87,28 @@ impl KconfigFile {
                     .map(|(s1, s2)| (s1.as_ref().to_string(), s2.as_ref().to_string()))
                     .collect(),
             ),
-            external_functions: Rc::new(HashMap::new()),
+            #[cfg(feature = "external-functions")]
+            external_functions: ExternalFunctions::default(),
             depth: 0,
             parent_file: None,
         }
     }
 
-    pub fn with_external_functions(mut self, external_functions: &HashMap<String, String>) -> Self {
-        self.external_functions = Rc::new(external_functions.clone());
+    /// Provides the rust functions to call when a macro such as `$(normalize_upper,$(BOARD))` is met.
+    /// Their results replace the calls, see [ExternalFunctions].
+    #[cfg(feature = "external-functions")]
+    pub fn with_external_functions(mut self, external_functions: ExternalFunctions) -> Self {
+        self.external_functions = external_functions;
         self
+    }
+
+    /// Value of a variable, local variables first.
+    #[cfg(feature = "external-functions")]
+    pub(crate) fn var(&self, name: &str) -> Option<&str> {
+        self.local_vars
+            .get(name)
+            .or_else(|| self.global_vars.get(name))
+            .map(String::as_str)
     }
 
     pub fn new_source_file(&self, path: PathBuf) -> Self {
@@ -142,7 +161,13 @@ impl KconfigFile {
     }
 
     pub fn preprocess_content(&self, content: String) -> String {
-        let variables = self.vars();
+        #[allow(unused_mut)]
+        let mut variables = self.vars();
+        // With external functions, local variables are expanded line by line because their values can change in the file.
+        #[cfg(feature = "external-functions")]
+        if !self.external_functions.is_empty() {
+            variables.retain(|name, _| !self.local_vars.contains_key(name));
+        }
         if variables.is_empty() {
             return content;
         }

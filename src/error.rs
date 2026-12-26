@@ -20,6 +20,9 @@ pub enum ErrorKind {
     Nom(nom::error::ErrorKind),
     Unknown,
     Incomplete,
+    /// An external function returned an error.
+    #[cfg(feature = "external-functions")]
+    ExternalFunction(String),
 }
 
 impl fmt::Display for ErrorKind {
@@ -28,11 +31,21 @@ impl fmt::Display for ErrorKind {
             ErrorKind::Nom(kind) => write!(f, "{}", kind.description()),
             ErrorKind::Unknown => write!(f, "unknown"),
             ErrorKind::Incomplete => write!(f, "incomplete"),
+            #[cfg(feature = "external-functions")]
+            ErrorKind::ExternalFunction(message) => write!(f, "{}", message),
         }
     }
 }
 
 impl std::error::Error for Error {}
+
+fn error_kind(error: &nom::error::Error<KconfigInput>) -> ErrorKind {
+    #[cfg(feature = "external-functions")]
+    if let Some(message) = &error.input.extra.external_functions.error {
+        return ErrorKind::ExternalFunction(message.clone());
+    }
+    ErrorKind::Nom(error.code)
+}
 
 impl From<nom::Err<nom::error::Error<KconfigInput<'_>>>> for Error {
     fn from(value: nom::Err<nom::error::Error<KconfigInput>>) -> Self {
@@ -62,7 +75,7 @@ impl From<nom::Err<nom::error::Error<KconfigInput<'_>>>> for Error {
                 line: error.input.location_line(),
                 column: error.input.location_offset(),
                 input: error.input.fragment().to_string(),
-                kind: ErrorKind::Nom(error.code),
+                kind: error_kind(&error),
             },
             nom::Err::Failure(failure) => Error {
                 filename: failure.input.extra.file.clone(),
@@ -71,7 +84,7 @@ impl From<nom::Err<nom::error::Error<KconfigInput<'_>>>> for Error {
                 line: failure.input.location_line(),
                 column: failure.input.location_offset(),
                 input: failure.input.fragment().to_string(),
-                kind: ErrorKind::Nom(failure.code),
+                kind: error_kind(&failure),
             },
         }
     }

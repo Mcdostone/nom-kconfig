@@ -47,8 +47,11 @@ fn test_set_global_vars_replaces_the_previous_ones() {
 }
 
 #[test]
+#[cfg(feature = "external-functions")]
 fn test_with_external_functions() {
-    let functions = HashMap::from([("normalize_upper".to_string(), "QEMU".to_string())]);
-    let file = file_with_vars(&[], &[]).with_external_functions(&functions);
-    assert_eq!(*file.external_functions, functions);
+    use crate::external_functions::ExternalFunctions;
+
+    let functions = ExternalFunctions::new().with("normalize_upper", |_| Ok("QEMU".to_string()));
+    let file = file_with_vars(&[], &[]).with_external_functions(functions.clone());
+    assert_eq!(file.external_functions, functions);
 }

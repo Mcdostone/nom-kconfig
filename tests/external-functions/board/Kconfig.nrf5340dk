@@ -1,0 +1,6 @@
+config FROM_$(BOARD_STRING)
+	bool
+
+name = new
+config REDEFINED_$(normalize_upper,$(name))
+	bool
