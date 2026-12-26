@@ -268,6 +268,20 @@ fn test_function_error() {
         ErrorKind::ExternalFunction("normalize_upper: expected 1 argument, got 2".to_string())
     );
     assert_eq!(error.line, 3);
+    assert_eq!(
+        error.to_string(),
+        format!(
+            r#"error[normalize_upper: expected 1 argument, got 2]: Something went wrong while parsing at the following location:
+    Input file: Kconfig:3:15
+ Resolved path: {}:3:15
+   Parent file: 
+
+The parser failed at the following input:
+config $(normalize_upper,a,b)
+	bool"#,
+            file(&[]).full_path().display()
+        )
+    );
 }
 
 #[test]
@@ -277,6 +291,7 @@ fn test_function_error_in_expanded_text() {
         |_| Ok("config $(normalize_upper,a,b)".to_string()),
     );
     let file = file(&[]).with_external_functions(functions);
+    let resolved_path = file.full_path();
     let content = "config A\n\tbool\n$(nested)\n";
     let error = parse_kconfig(KconfigInput::new_extra(content, file)).unwrap_err();
     assert_eq!(
@@ -284,6 +299,19 @@ fn test_function_error_in_expanded_text() {
         ErrorKind::ExternalFunction("normalize_upper: expected 1 argument, got 2".to_string())
     );
     assert_eq!(error.line, 3);
+    assert_eq!(
+        error.to_string(),
+        format!(
+            r#"error[normalize_upper: expected 1 argument, got 2]: Something went wrong while parsing at the following location:
+    Input file: Kconfig:3:15
+ Resolved path: {}:3:15
+   Parent file: 
+
+The parser failed at the following input:
+$(nested)"#,
+            resolved_path.display()
+        )
+    );
 }
 
 #[test]
