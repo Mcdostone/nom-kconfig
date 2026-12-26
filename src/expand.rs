@@ -141,13 +141,18 @@ where
 {
     let expanded = KconfigInput::new_extra(text, input.extra.clone());
     // Errors can't reference the expanded text, so they point to the original line.
+    let to_original_line = |e: Error<KconfigInput>| {
+        let mut input = input.clone();
+        input.extra.external_functions.error = e.input.extra.external_functions.error;
+        Error::new(input, e.code)
+    };
     match parser(expanded) {
         Ok((rest, output)) => match ws_comment::<_, Error<KconfigInput>>(rest) {
             Ok((rest, _)) if rest.is_empty() => Ok((remaining, output)),
             _ => Err(nom::Err::Error(Error::new(input, ErrorKind::Eof))),
         },
         Err(nom::Err::Incomplete(needed)) => Err(nom::Err::Incomplete(needed)),
-        Err(nom::Err::Error(e)) => Err(nom::Err::Error(Error::new(input, e.code))),
-        Err(nom::Err::Failure(e)) => Err(nom::Err::Failure(Error::new(input, e.code))),
+        Err(nom::Err::Error(e)) => Err(nom::Err::Error(to_original_line(e))),
+        Err(nom::Err::Failure(e)) => Err(nom::Err::Failure(to_original_line(e))),
     }
 }
