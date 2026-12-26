@@ -47,7 +47,7 @@ jobs:
         run: |
           mkdir -p fuzz/corpus/parse_kconfig
           cargo +${RUST_CHANNEL} fuzz run parse_kconfig \
-            fuzz/corpus/parse_kconfig benches/linux-6.4.10 \
+            fuzz/corpus/parse_kconfig benches/linux \
             -- -dict=fuzz/kconfig.dict -max_len=1024 -max_total_time="${DURATION}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}

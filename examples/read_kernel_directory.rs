@@ -5,7 +5,7 @@ use walkdir::WalkDir;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let kernel_directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("benches")
-        .join("linux-6.4.10");
+        .join("linux");
 
     let entries: Vec<PathBuf> = list_kconfig_files(&kernel_directory);
     let mut kconfigs: Vec<Kconfig> = vec![];
@@ -36,6 +36,8 @@ pub fn list_kconfig_files(root_dir: &Path) -> Vec<PathBuf> {
                 .into_iter()
                 .filter_map(|e| e.ok())
                 .filter(|entry: &walkdir::DirEntry| entry.file_type().is_file())
+                // The root Makefile is only there for the version of the kernel.
+                .filter(|entry| entry.file_name() != "Makefile")
                 .map(|x| x.path().canonicalize())
                 .filter_map(|e: Result<PathBuf, std::io::Error>| e.ok()),
         );
