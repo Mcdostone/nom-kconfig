@@ -81,9 +81,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # ratchet:actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          toolchain: ${{ matrix.rust }}
+      - name: Install Rust
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+        env:
+          RUST_CHANNEL: ${{ matrix.rust }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Run cargo build
         run: cargo build
@@ -196,9 +199,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # ratchet:actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          toolchain: stable
+      - name: Install Rust
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+        env:
+          RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc
         with:
@@ -361,8 +367,21 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: houseabsolute/actions-rust-cross@85826e468eac832e251ac58f6191ba784db237c8 # ratchet:houseabsolute/actions-rust-cross@v1
+      - name: Install Rust
+        shell: bash
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+          rustup target add "${TARGET}"
+        env:
+          RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
+          TARGET: ${{ matrix.platforms.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
         with:
-          target: ${{ matrix.platforms.target }}
-          args: "--locked ${{ matrix.platforms.features }}"
-          strip: false
+          key: ${{ matrix.platforms.target }}
+      - name: Build
+        shell: bash
+        run: cargo build --locked --target "${TARGET}" ${FEATURES}
+        env:
+          TARGET: ${{ matrix.platforms.target }}
+          FEATURES: ${{ matrix.platforms.features }}
