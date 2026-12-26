@@ -34,6 +34,8 @@ use std::collections::HashMap;
 #[cfg(feature = "glob-wildcard")]
 use std::path::PathBuf;
 
+#[cfg(all(test, feature = "kconfiglib"))]
+mod rsource_test;
 #[cfg(test)]
 mod source_test;
 

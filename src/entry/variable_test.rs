@@ -23,6 +23,22 @@ fn test_parse_variable() {
 }
 
 #[test]
+fn test_parse_variable_quoted_string() {
+    assert_parsing_eq!(
+        parse_variable_assignment,
+        r#"hello = "big world""#,
+        Ok((
+            "",
+            VariableAssignment {
+                identifier: VariableIdentifier::Identifier("hello".to_string()),
+                operator: "=".to_string(),
+                right: Value::Literal("big world".to_string())
+            }
+        ))
+    )
+}
+
+#[test]
 fn test_parse_variable_variables_lefthand_side() {
     let input = "$(X)$(Y) := 5";
     assert_parsing_eq!(

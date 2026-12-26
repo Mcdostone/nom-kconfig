@@ -41,6 +41,23 @@ fn test_parse_non_constant_symbol() {
 #[test]
 fn test_symbol_to_string() {
     assert_eq!(Symbol::NonConstant("KVM".to_string()).to_string(), "KVM");
+    assert_eq!(
+        Symbol::Constant(ConstantSymbol::Boolean(true)).to_string(),
+        "y"
+    );
+    assert_eq!(
+        Symbol::Constant(ConstantSymbol::Boolean(false)).to_string(),
+        "n"
+    );
+}
+
+#[test]
+fn test_parse_symbol_quoted_macro() {
+    assert_parsing_eq!(
+        parse_symbol,
+        r#""$(SUBARCH)""#,
+        Ok(("", Symbol::NonConstant("$(SUBARCH)".to_string())))
+    )
 }
 
 #[test]

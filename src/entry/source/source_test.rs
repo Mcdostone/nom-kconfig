@@ -89,6 +89,16 @@ fn test_parse_source_glob_no_match_fails_with_feature() {
     assert!(res.is_ok())
 }
 
+#[cfg(feature = "glob-wildcard")]
+#[test]
+fn test_parse_source_invalid_glob_pattern() {
+    let res = parse_source(KconfigInput::new_extra(
+        "source glob-fixtures/***",
+        Default::default(),
+    ));
+    assert!(res.is_err())
+}
+
 pub fn assert_parsing_source_eq(
     input: &str,
     expected: Result<(&str, Source), nom::Err<nom::error::Error<KconfigInput>>>,
