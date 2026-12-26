@@ -46,6 +46,20 @@ fn test_parse_range_to_string() {
     )
 }
 
+#[test]
+fn test_range_bound_to_string() {
+    assert_eq!(RangeBound::Hex("0xff".to_string()).to_string(), "0xff");
+    assert_eq!(RangeBound::Number(-5).to_string(), "-5");
+    assert_eq!(
+        RangeBound::Symbol("LOG_MAX_LEVEL".to_string()).to_string(),
+        "LOG_MAX_LEVEL"
+    );
+    assert_eq!(
+        RangeBound::Variable("UINT8_MAX".to_string()).to_string(),
+        "$(UINT8_MAX)"
+    );
+}
+
 // https://github.com/u-boot/u-boot/blob/e2fa3e570f83ab0f9ce667ddaec9dc738bcf05b9/board/ti/common/Kconfig#L15
 #[test]
 fn test_parse_range_with_hex() {

@@ -196,6 +196,34 @@ fn test_type_to_string() {
 }
 
 #[test]
+#[cfg(feature = "kconfiglib")]
+fn test_kconfiglib_type_to_string() {
+    assert_eq!(
+        "def_int 34",
+        Type::DefInt(Expression::Term(AndExpression::Term(Term::Atom(
+            Atom::Symbol(Symbol::Constant(ConstantSymbol::Integer(34)))
+        ))))
+        .to_string()
+    );
+    assert_eq!(
+        "def_hex 0x23",
+        Type::DefHex(Expression::Term(AndExpression::Term(Term::Atom(
+            Atom::Symbol(Symbol::Constant(ConstantSymbol::Hex("0x23".to_string())))
+        ))))
+        .to_string()
+    );
+    assert_eq!(
+        r#"def_string "hello""#,
+        Type::DefString(Expression::Term(AndExpression::Term(Term::Atom(
+            Atom::Symbol(Symbol::Constant(ConstantSymbol::String(
+                "hello".to_string()
+            )))
+        ))))
+        .to_string()
+    );
+}
+
+#[test]
 fn test_type_with_prompt() {
     assert_parsing_eq!(
         parse_type,

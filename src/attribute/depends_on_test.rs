@@ -133,6 +133,33 @@ fn test_parse_depends_on_with_if_condition() {
     )
 }
 
+#[test]
+fn test_depends_on_to_string() {
+    assert_eq!(
+        DependsOn {
+            expression: Expression::Term(AndExpression::Term(Term::Atom(Atom::Symbol(
+                Symbol::NonConstant("USB".to_string())
+            )))),
+            r#if: None,
+        }
+        .to_string(),
+        "USB"
+    );
+
+    assert_eq!(
+        DependsOn {
+            expression: Expression::Term(AndExpression::Term(Term::Atom(Atom::Symbol(
+                Symbol::NonConstant("USB".to_string())
+            )))),
+            r#if: Some(Expression::Term(AndExpression::Term(Term::Not(
+                Atom::Symbol(Symbol::NonConstant("USB_GADGET".to_string()))
+            )))),
+        }
+        .to_string(),
+        "USB if !USB_GADGET"
+    );
+}
+
 /// https://android.googlesource.com/kernel/common/+/refs/heads/android16-6.12/drivers/auxdisplay/Kconfig#241
 #[test]
 fn test_parse_depends_on_tmp() {

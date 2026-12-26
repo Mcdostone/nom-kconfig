@@ -54,6 +54,8 @@ mod number;
 #[cfg(test)]
 pub mod symbol_test;
 #[cfg(test)]
+pub mod tristate_test;
+#[cfg(test)]
 pub mod util_test;
 
 #[macro_export]
