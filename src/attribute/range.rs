@@ -14,7 +14,10 @@ use serde::Serialize;
 #[cfg(feature = "display")]
 use std::fmt::Display;
 
-use super::expression::{parse_if_attribute, Expression};
+use super::{
+    expression::{parse_if_attribute, Expression},
+    function::{parse_function_call, FunctionCall},
+};
 use crate::{
     number::parse_number,
     symbol::{parse_constant_hex_as_string, parse_non_constant_symbol},
@@ -93,6 +96,7 @@ pub enum RangeBound {
     Number(i64),
     Symbol(String),
     Variable(String),
+    FunctionCall(FunctionCall),
 }
 
 fn parse_range_bound(input: KconfigInput) -> IResult<KconfigInput, RangeBound> {
@@ -103,6 +107,7 @@ fn parse_range_bound(input: KconfigInput) -> IResult<KconfigInput, RangeBound> {
             RangeBound::Symbol(s.to_string())
         }),
         map(parse_variable, |v| RangeBound::Variable(v.to_string())),
+        map(parse_function_call, RangeBound::FunctionCall),
     ))
     .parse(input)
 }
@@ -115,6 +120,7 @@ impl Display for RangeBound {
             RangeBound::Number(n) => write!(f, "{}", n),
             RangeBound::Symbol(s) => write!(f, "{}", s),
             RangeBound::Variable(v) => write!(f, "$({})", v),
+            RangeBound::FunctionCall(c) => write!(f, "{}", c),
         }
     }
 }

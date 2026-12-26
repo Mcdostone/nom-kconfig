@@ -151,3 +151,24 @@ fn test_variable_with_external_function_call() {
         ))
     )
 }
+
+#[test]
+#[cfg(feature = "external-functions")]
+fn test_variable_with_an_unparsable_value_is_a_literal() {
+    use crate::{external_functions::ExternalFunctions, KconfigFile, KconfigInput};
+
+    let file = KconfigFile::default()
+        .with_external_functions(ExternalFunctions::new().with("yes", |_| Ok("y".to_string())));
+    // a carriage return alone is not a line ending
+    let (remaining, assignment) =
+        parse_variable_assignment(KconfigInput::new_extra("X = a\rb", file)).unwrap();
+    assert_eq!(*remaining.fragment(), "");
+    assert_eq!(
+        assignment,
+        VariableAssignment {
+            identifier: VariableIdentifier::Identifier("X".to_string()),
+            operator: "=".to_string(),
+            right: Value::Literal("a\rb".to_string())
+        }
+    );
+}
