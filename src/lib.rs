@@ -52,6 +52,8 @@ pub mod kconfig_test;
 pub mod lib_test;
 mod number;
 #[cfg(test)]
+pub mod string_test;
+#[cfg(test)]
 pub mod symbol_test;
 #[cfg(test)]
 pub mod tristate_test;
