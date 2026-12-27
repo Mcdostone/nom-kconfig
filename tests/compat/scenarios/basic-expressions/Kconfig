@@ -1,0 +1,17 @@
+# Operators, parentheses, comparisons and a line continuation.
+
+config VERSION
+	int
+	default 120
+
+config A
+	bool "A"
+	depends on (VERSION >= 100 && VERSION < 200) || !B
+	depends on VERSION != 150 && \
+		VERSION > 1
+
+config B
+	bool "B"
+
+config C
+	def_bool A = y || B != n

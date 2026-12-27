@@ -1,0 +1,9 @@
+# Two symbols depend on each other.
+
+config A
+	bool "A"
+	depends on B
+
+config B
+	bool "B"
+	depends on A

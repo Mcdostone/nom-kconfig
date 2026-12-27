@@ -1,0 +1,21 @@
+# Nested if blocks.
+
+config A
+	bool "A"
+
+if A
+
+config B
+	bool "B"
+
+if B = y && !C
+
+config D
+	bool "D"
+
+endif
+
+endif
+
+config C
+	bool "C"

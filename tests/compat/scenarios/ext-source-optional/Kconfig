@@ -1,0 +1,7 @@
+# osource and orsource: the file can be missing.
+
+osource "missing/Kconfig"
+orsource "missing/Kconfig"
+
+config A
+	bool "A"

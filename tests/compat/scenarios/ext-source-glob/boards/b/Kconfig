@@ -1,0 +1,2 @@
+config BOARD_B
+	bool "Board B"

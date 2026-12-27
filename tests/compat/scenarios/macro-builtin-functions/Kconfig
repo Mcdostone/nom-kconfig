@@ -1,0 +1,9 @@
+# Built-in functions.
+
+config SHELL
+	string
+	default "$(shell,echo hello)"
+
+config LOCATION
+	string
+	default "$(filename):$(lineno)"

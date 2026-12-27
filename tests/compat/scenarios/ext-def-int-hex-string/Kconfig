@@ -1,0 +1,10 @@
+# def_int, def_hex and def_string.
+
+config INT
+	def_int 42
+
+config HEX
+	def_hex 0x2A
+
+config STRING
+	def_string "hello"

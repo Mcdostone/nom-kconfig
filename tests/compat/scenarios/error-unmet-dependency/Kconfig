@@ -1,0 +1,13 @@
+# DRIVER selects BUS, whose dependency is not met.
+
+config DRIVER
+	bool "Driver"
+	default y
+	select BUS
+
+config PCI
+	bool "PCI"
+
+config BUS
+	bool "Bus"
+	depends on PCI

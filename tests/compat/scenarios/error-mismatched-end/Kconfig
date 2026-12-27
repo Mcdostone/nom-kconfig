@@ -1,0 +1,11 @@
+# The if block is closed by endmenu.
+
+config A
+	bool "A"
+
+if A
+
+config B
+	bool "B"
+
+endmenu

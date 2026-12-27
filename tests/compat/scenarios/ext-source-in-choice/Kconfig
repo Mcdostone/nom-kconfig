@@ -1,0 +1,8 @@
+# source inside a choice.
+
+choice
+	prompt "Board"
+
+source "Kconfig.boards"
+
+endchoice

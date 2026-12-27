@@ -1,0 +1,18 @@
+[package]
+name = "nom-kconfig-compat"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+dialoguer = { version = "0.12.1", features = ["fuzzy-select"] }
+tracing = { version = "0.1.45", features = ["log"] }
+tracing-subscriber = "0.3.24"
+
+[[test]]
+name = "compat"
+harness = false
+
+# Keeps this crate out of the main workspace: it needs docker.
+[workspace]

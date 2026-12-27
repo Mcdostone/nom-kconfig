@@ -1,0 +1,6 @@
+# error-if stops the parsing.
+
+$(error-if,y,the compiler is too old)
+
+config A
+	bool "A"

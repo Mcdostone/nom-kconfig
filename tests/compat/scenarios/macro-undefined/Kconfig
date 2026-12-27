@@ -1,0 +1,4 @@
+# A variable and a function which are not defined.
+
+$(info,variable: [$(UNDEFINED)])
+$(info,function: [$(undefined-function,1)])

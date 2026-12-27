@@ -1,0 +1,7 @@
+# The same symbol is defined with two types.
+
+config A
+	bool "A"
+
+config A
+	int "A"

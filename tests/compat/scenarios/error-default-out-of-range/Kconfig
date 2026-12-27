@@ -1,0 +1,6 @@
+# The default value is outside the range.
+
+config A
+	int "A"
+	range 1 10
+	default 50

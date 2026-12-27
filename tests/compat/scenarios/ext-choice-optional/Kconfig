@@ -1,0 +1,13 @@
+# optional: no symbol has to be selected.
+
+choice
+	prompt "Compression"
+	optional
+
+config GZIP
+	bool "gzip"
+
+config LZ4
+	bool "lz4"
+
+endchoice
