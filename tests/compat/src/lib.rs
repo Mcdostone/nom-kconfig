@@ -26,12 +26,11 @@ const C_PARSER_FOOTER: &str = "#\n# configuration written to .config\n#";
 /// next to the Kconfig.
 const RUN_SCRIPT: &str =
     r#"cp -r /scenario /tmp/scenario && cd /tmp/scenario && timeout 10 "$@" Kconfig 2>&1"#;
-/// Added to [RUN_SCRIPT] to copy the files generated in the workspace, even when the scenario is rejected.
+/// Added to [RUN_SCRIPT] to copy the workspace (the scenario and the generated files), even when the
+/// scenario is rejected.
 const EXPORT_SCRIPT: &str = r#"
 code=$?
-find . -type f | while read -r file; do
-    [ -e "/scenario/$file" ] || cp --parents "$file" /output || exit 2
-done || exit 2
+cp -r . /output || exit 2
 exit $code"#;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,7 +106,7 @@ pub fn image_exists() -> Result<bool, Box<dyn Error>> {
 }
 
 /// The docker command which runs a parser on a scenario.
-/// The generated files are copied to `output`, the absolute path of an existing directory.
+/// The scenario and the generated files are copied to `output`, the absolute path of an existing directory.
 pub fn docker_command(scenario: &str, tool: Tool, output: Option<&Path>) -> Command {
     let mut docker = Command::new("docker");
     docker
