@@ -1,0 +1,9 @@
+# Quotes, escaped characters and a comment after an attribute.
+
+config DOUBLE
+	string "Double \"quotes\""
+	default "it's a \\ backslash"
+
+config SINGLE
+	string 'Single "quotes"'
+	default '# not a comment' # a comment

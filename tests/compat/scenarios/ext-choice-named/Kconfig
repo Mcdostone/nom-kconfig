@@ -1,0 +1,16 @@
+# A choice with a name, extended by a second definition.
+
+choice COMPRESSION
+	prompt "Compression"
+
+config GZIP
+	bool "gzip"
+
+endchoice
+
+choice COMPRESSION
+
+config LZ4
+	bool "lz4"
+
+endchoice

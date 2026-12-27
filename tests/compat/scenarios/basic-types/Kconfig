@@ -1,0 +1,27 @@
+# The five types, declared with a prompt or with a separate attribute.
+
+config BOOL
+	bool "A bool"
+	default y
+
+config TRISTATE
+	tristate "A tristate"
+
+config STRING
+	string "A string"
+	default "hello"
+
+config INT
+	int
+	prompt "An int"
+	default 42
+
+config HEX
+	hex "A hex"
+	default 0x2A
+
+config DEF_BOOL
+	def_bool y
+
+config DEF_TRISTATE
+	def_tristate m

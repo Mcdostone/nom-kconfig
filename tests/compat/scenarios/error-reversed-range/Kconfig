@@ -1,0 +1,6 @@
+# The lower bound is greater than the upper bound.
+
+config A
+	int "A"
+	range 10 1
+	default 5

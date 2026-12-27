@@ -1,0 +1,19 @@
+# select and imply. DRIVER has the same dependency as BUS, which it selects.
+
+config DRIVER
+	bool "Driver"
+	default y
+	depends on PCI
+	select BUS
+	imply DEBUG if DRIVER
+
+config PCI
+	bool "PCI"
+	default y
+
+config BUS
+	bool "Bus"
+	depends on PCI
+
+config DEBUG
+	bool "Debug"

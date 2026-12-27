@@ -1,0 +1,8 @@
+# The same symbol is defined twice.
+
+config A
+	bool "A"
+
+config A
+	bool
+	default y

@@ -1,0 +1,9 @@
+# The three assignment operators.
+
+RECURSIVE = $(LATER)
+IMMEDIATE := $(LATER)
+LATER := later
+LATER += more
+
+$(info,recursive: [$(RECURSIVE)])
+$(info,immediate: [$(IMMEDIATE)])

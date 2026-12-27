@@ -1,0 +1,25 @@
+# Nested menus, a menuconfig, a comment and a conditional visibility.
+
+mainmenu "Main menu"
+
+config EXPERT
+	bool "Expert mode"
+
+menu "Network"
+	visible if EXPERT
+
+comment "Protocols"
+	depends on EXPERT
+
+menuconfig IP
+	bool "IP"
+
+menu "Advanced"
+	depends on IP
+
+config IPV6
+	bool "IPv6"
+
+endmenu
+
+endmenu

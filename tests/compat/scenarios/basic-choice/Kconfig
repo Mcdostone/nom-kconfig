@@ -1,0 +1,13 @@
+# A choice with a default value.
+
+choice
+	prompt "Compression"
+	default GZIP
+
+config GZIP
+	bool "gzip"
+
+config LZ4
+	bool "lz4"
+
+endchoice

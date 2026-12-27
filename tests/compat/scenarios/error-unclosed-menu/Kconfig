@@ -1,0 +1,6 @@
+# endmenu is missing.
+
+menu "Network"
+
+config IP
+	bool "IP"

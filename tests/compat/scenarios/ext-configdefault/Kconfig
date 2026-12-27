@@ -1,0 +1,11 @@
+# configdefault: adds a default value to a symbol defined elsewhere.
+
+configdefault SIZE
+	default 128 if BIG
+
+config BIG
+	def_bool y
+
+config SIZE
+	int "Size"
+	default 64

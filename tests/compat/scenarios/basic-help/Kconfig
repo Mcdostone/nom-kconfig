@@ -1,0 +1,17 @@
+# Help texts: blank lines, deeper indentation, keywords in the text.
+
+config A
+	bool "A"
+	help
+	  First paragraph.
+
+		An indented line.
+
+	  config B is not an entry here.
+
+config C
+	bool "C"
+	help
+	  The next entry ends this text.
+config D
+	bool "D"

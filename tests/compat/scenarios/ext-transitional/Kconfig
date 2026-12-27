@@ -1,0 +1,11 @@
+# transitional: keeps the value of a renamed symbol.
+
+config NEW_NAME
+	bool "New name"
+	default OLD_NAME
+
+config OLD_NAME
+	bool
+	transitional
+	help
+	  Renamed to NEW_NAME.

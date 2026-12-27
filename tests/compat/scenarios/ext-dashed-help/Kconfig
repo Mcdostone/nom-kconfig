@@ -1,0 +1,6 @@
+# ---help---: former spelling of help.
+
+config A
+	bool "A"
+	---help---
+	  A help text.

@@ -1,0 +1,6 @@
+# source with a wildcard matching no file.
+
+source "boards/*/Kconfig"
+
+config A
+	bool "A"

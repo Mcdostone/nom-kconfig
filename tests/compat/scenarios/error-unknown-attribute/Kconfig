@@ -1,0 +1,8 @@
+# An attribute which does not exist, followed by a valid entry.
+
+config A
+	bool "A"
+	unknown "value"
+
+config B
+	bool "B"

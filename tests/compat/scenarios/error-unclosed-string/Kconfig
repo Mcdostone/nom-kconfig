@@ -1,0 +1,5 @@
+# The closing quote is missing.
+
+config A
+	bool "A
+	default y

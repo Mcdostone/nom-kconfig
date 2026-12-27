@@ -1,0 +1,4 @@
+# A symbol without type.
+
+config A
+	default y

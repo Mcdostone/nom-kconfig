@@ -1,0 +1,16 @@
+experimental = ["setup-scripts"]
+
+[profile.default]
+fail-fast = false
+failure-output = "final"
+
+# Also prints the commands to run the parsers by hand.
+[profile.debug]
+success-output = "final"
+
+[[profile.default.scripts]]
+filter = "all()"
+setup = "image"
+
+[scripts.setup.image]
+command = "cargo run --quiet -- build-image"

@@ -1,0 +1,3 @@
+# source with a wildcard.
+
+source "boards/*/Kconfig"
