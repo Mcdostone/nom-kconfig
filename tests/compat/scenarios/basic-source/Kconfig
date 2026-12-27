@@ -1,0 +1,3 @@
+# source, with a path relative to the root directory.
+
+source "drivers/Kconfig"

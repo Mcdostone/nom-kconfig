@@ -1,0 +1,5 @@
+# option env: former way to read an environment variable.
+
+config ARCH
+	string
+	option env="SRCARCH"

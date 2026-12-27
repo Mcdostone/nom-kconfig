@@ -1,0 +1,6 @@
+# A dependency on a symbol which is not defined.
+
+config A
+	bool "A"
+	default y
+	depends on UNDEFINED

@@ -1,0 +1,15 @@
+# Ranges with constants, symbols and conditions.
+
+config MAX
+	int "Max"
+	default 100
+
+config A
+	int "A"
+	range 1 MAX
+	default 10
+
+config B
+	hex "B"
+	range 0x0 0xFF if A > 5
+	default 0x10

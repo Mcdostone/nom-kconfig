@@ -1,0 +1,3 @@
+# An environment variable without parentheses. The image sets SRCARCH to x86.
+
+source "arch/$SRCARCH/Kconfig"

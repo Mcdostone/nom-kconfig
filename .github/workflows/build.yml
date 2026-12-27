@@ -214,6 +214,33 @@ jobs:
           RUST_BACKTRACE: full
           CI: "true"
 
+  compat-tests:
+    name: Compatibility tests
+    needs: check
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+        env:
+          RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+        with:
+          workspaces: tests/compat
+      - uses: taiki-e/install-action@b6ff580856c41316412a0b9b60540fbc6f8c82cc
+        with:
+          tool: nextest
+      # Also builds the docker image of the reference parsers.
+      - run: cargo nextest run --locked
+        working-directory: tests/compat
+
   integration-tests:
     needs: check
     permissions:

@@ -1,0 +1,5 @@
+config BOARD_A
+	bool "Board A"
+
+config BOARD_B
+	bool "Board B"

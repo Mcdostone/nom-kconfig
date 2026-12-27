@@ -1,0 +1,4 @@
+source "drivers/usb/Kconfig"
+
+config DRIVERS
+	bool "Drivers"

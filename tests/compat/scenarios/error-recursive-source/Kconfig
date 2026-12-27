@@ -1,0 +1,3 @@
+# Two files include each other.
+
+source "Kconfig.a"

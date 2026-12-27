@@ -1,0 +1,10 @@
+# A user-defined function with arguments.
+
+if-success = $(shell,{ $(1); } >/dev/null 2>&1 && echo "$(2)" || echo "$(3)")
+success = $(if-success,$(1),y,n)
+
+$(info,sh exists: [$(success,command -v sh)])
+$(info,false succeeds: [$(success,false)])
+
+config HAS_SH
+	def_bool $(success,command -v sh)

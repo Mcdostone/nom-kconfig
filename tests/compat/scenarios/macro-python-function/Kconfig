@@ -1,0 +1,3 @@
+# A python function of Zephyr. The image sets BOARD to nrf52840dk/nrf52840.
+
+$(info,board: [$(normalize_upper,$(BOARD))])

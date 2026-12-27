@@ -1,0 +1,10 @@
+# modules: current way to declare the symbol enabling the modules.
+
+config MODULES
+	bool "Modules"
+	modules
+	default y
+
+config DRIVER
+	tristate "Driver"
+	default m
