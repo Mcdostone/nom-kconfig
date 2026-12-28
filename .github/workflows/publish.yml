@@ -59,7 +59,7 @@ jobs:
 
   changelog:
     needs: [version, create-release]
-    uses: ./.github/workflows/changelog.yml
+    uses: $/.github/workflows/changelog.yml
     name: Create changelog
     secrets:
       token: ${{ secrets.token || secrets.GITHUB_TOKEN }}
