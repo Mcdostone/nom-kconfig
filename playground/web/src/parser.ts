@@ -3,7 +3,6 @@ import wasmUrl from "../../wasm/target/wasm32-unknown-unknown/release/nom_kconfi
 export type ParsingError = {
   message: string;
   line: number;
-  column: number | null;
   remaining: string;
 };
 
