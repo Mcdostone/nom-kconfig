@@ -55,25 +55,13 @@ cargo add nom-kconfig
 ```
 
 ```rust
-use nom_kconfig::{parse_kconfig, KconfigInput};
-use std::path::PathBuf;
-use nom_kconfig::{KconfigFile};
-use std::collections::HashMap;
+use nom_kconfig::Parser;
 
 // curl https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.4.9.tar.xz | tar -xJ -C /tmp/
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut variables = HashMap::new();
-    variables.insert("SRCARCH", "x86");
-    let linux_dir = PathBuf::from("/tmp/linux-6.4.9");
-
-    let kconfig_file = KconfigFile::new_with_vars(
-        linux_dir.clone(),
-        linux_dir.join("Kconfig"),
-        &variables,
-        &Default::default(),
-    );
-    let input = kconfig_file.read_to_string()?;
-    let kconfig = parse_kconfig(KconfigInput::new_extra(&input, kconfig_file));
+    let kconfig = Parser::new("/tmp/linux-6.4.9")
+        .var("SRCARCH", "x86")
+        .parse_file("Kconfig")?;
     println!("{:?}", kconfig);
     Ok(())
 }
@@ -84,7 +72,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Some projects like Zephyr call python functions from their Kconfig files. With the `external-functions` feature, you can provide the equivalent functions in rust. Calls are replaced by their results before being parsed:
 
 ```rust
-use nom_kconfig::{external_functions::ExternalFunctions, KconfigFile};
+use nom_kconfig::Parser;
 
 fn normalize_upper(args: &[String]) -> Result<String, String> {
     let [value] = args else {
@@ -95,8 +83,9 @@ fn normalize_upper(args: &[String]) -> Result<String, String> {
         .to_uppercase())
 }
 
-let functions = ExternalFunctions::new().with("normalize_upper", normalize_upper);
-let kconfig_file = KconfigFile::new(root_dir, file).with_external_functions(functions);
+let kconfig = Parser::new(root_dir)
+    .function("normalize_upper", normalize_upper)
+    .parse_file("Kconfig")?;
 ```
 
 Calls to functions you don't provide are left untouched.

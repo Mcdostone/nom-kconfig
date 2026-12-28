@@ -5,22 +5,13 @@
 //! A parser for kconfig files. The parsing is done with [nom](https://github.com/rust-bakery/nom).
 //!
 //! ```no_run
-//! use std::path::PathBuf;
-//! use nom_kconfig::{parse_kconfig, KconfigInput, KconfigFile};
-//! use std::collections::HashMap;
+//! use nom_kconfig::Parser;
 //!
 //! // curl https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.4.9.tar.xz | tar -xJ -C /tmp/
 //! fn main() -> Result<(), Box<dyn std::error::Error>> {
-//!     let mut variables = HashMap::new();
-//!     variables.insert("SRCARCH", "x86");
-//!     let kconfig_file = KconfigFile::new_with_vars(
-//!         PathBuf::from("/tmp/linux-6.4.9"),
-//!         PathBuf::from("/tmp/linux-6.4.9/Kconfig"),
-//!         &variables,
-//!         &HashMap::default(),
-//!     );
-//!     let input = kconfig_file.read_to_string().unwrap();
-//!     let kconfig = parse_kconfig(KconfigInput::new_extra(&input, kconfig_file));
+//!     let kconfig = Parser::new("/tmp/linux-6.4.9")
+//!         .var("SRCARCH", "x86")
+//!         .parse_file("Kconfig")?;
 //!     println!("{:?}", kconfig);
 //!     Ok(())
 //! }
@@ -34,6 +25,7 @@ mod expand;
 pub mod external_functions;
 pub mod kconfig;
 pub mod kconfig_file;
+mod parser;
 pub mod string;
 pub mod symbol;
 pub mod tristate;
@@ -42,6 +34,7 @@ pub mod util;
 pub use self::attribute::Attribute;
 pub use self::entry::Entry;
 pub use self::kconfig::{parse_kconfig, Kconfig};
+pub use self::parser::Parser;
 pub use self::symbol::Symbol;
 pub use kconfig_file::KconfigFile;
 use nom_locate::LocatedSpan;
@@ -60,6 +53,8 @@ pub mod kconfig_test;
 #[cfg(test)]
 pub mod lib_test;
 mod number;
+#[cfg(test)]
+mod parser_test;
 #[cfg(test)]
 pub mod string_test;
 #[cfg(test)]
