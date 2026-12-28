@@ -1,9 +1,6 @@
-use std::{
-    fs,
-    path::{self, PathBuf},
-};
+use std::path::PathBuf;
 
-use nom_kconfig::Parser;
+mod parsing;
 
 fn main() -> std::io::Result<()> {
     let args = std::env::args().collect::<Vec<String>>();
@@ -18,7 +15,7 @@ fn main() -> std::io::Result<()> {
         version = version.replace(".0", "");
     }
     let linux_dir = download_and_extract_linux(&version)?;
-    parse_kconfig_files(&linux_dir)?;
+    parsing::parse_all_kconfig_files(&linux_dir)?;
 
     Ok(())
 }
@@ -80,49 +77,4 @@ fn download_and_extract_linux(version: &str) -> std::io::Result<PathBuf> {
     std::fs::remove_file(&tarball)?;
 
     Ok(linux_path)
-}
-
-fn parse_kconfig_files(linux_source: &PathBuf) -> std::io::Result<()> {
-    let linux_source = fs::canonicalize(linux_source)?;
-    #[allow(clippy::incompatible_msrv)]
-    let linux_source = path::absolute(linux_source)?;
-    let parser = Parser::new(&linux_source);
-    for entry in walkdir::WalkDir::new(&linux_source)
-        .into_iter()
-        .filter_map(Result::ok)
-        .filter(|e| e.file_type().is_file())
-    {
-        let path = entry.path();
-        #[allow(clippy::incompatible_msrv)]
-        let path = path::absolute(path)?;
-
-        if path.starts_with(linux_source.join("scripts"))
-            || path.starts_with(
-                linux_source
-                    .join("tools")
-                    .join("verification")
-                    .join("rvgen")
-                    .join("rvgen")
-                    .join("templates"),
-            )
-        {
-            continue;
-        }
-
-        if path
-            .file_name()
-            .and_then(|s| s.to_str())
-            .map(|ext| ext.eq("Kconfig"))
-            .unwrap_or(false)
-        {
-            let path_no_root = path.strip_prefix(&linux_source).unwrap();
-
-            match parser.parse_file(path_no_root) {
-                Ok(kconfig) => println!("Parsed: {:#?}", kconfig),
-                Err(e) => panic!("{}", e),
-            }
-        }
-    }
-
-    Ok(())
 }
