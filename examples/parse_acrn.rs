@@ -1,6 +1,4 @@
-use std::collections::HashMap;
-
-use nom_kconfig::KconfigFile;
+use nom_kconfig::Parser;
 use tracing::info;
 
 mod parsing;
@@ -17,14 +15,7 @@ fn main() -> std::io::Result<()> {
         &destination,
     )?;
 
-    let kconfig_file = KconfigFile::new_with_vars::<String>(
-        destination.clone(),
-        destination.join("Kconfig"),
-        &HashMap::default(),
-        &HashMap::default(),
-    );
-
-    parsing::parse_kconfig_file(kconfig_file)?;
+    parsing::parse_kconfig_file(&Parser::new(&destination), &destination, "Kconfig")?;
 
     Ok(())
 }

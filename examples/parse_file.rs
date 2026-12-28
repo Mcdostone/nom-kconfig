@@ -1,7 +1,6 @@
-use std::{collections::HashMap, env, path::PathBuf};
+use std::{env, path::PathBuf};
 
 use clap::Parser;
-use nom_kconfig::{parse_kconfig, KconfigFile, KconfigInput};
 use tracing::{error, Level};
 
 #[derive(Parser)]
@@ -33,7 +32,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .init();
 
     let cli = Cli::parse();
-    let path = cli.file.clone();
     let root_dir = cli.root_dir.unwrap_or_else(|| env::current_dir().unwrap());
 
     if !cli.remaining_args.is_empty() {
@@ -59,17 +57,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         })
-        .collect::<HashMap<String, String>>();
+        .collect::<Vec<_>>();
 
-    let kconfig_file =
-        KconfigFile::new_with_vars(root_dir, path.clone(), &variables, &HashMap::default());
-
-    let input = kconfig_file.read_to_string().unwrap();
-    let parsing_result = parse_kconfig(KconfigInput::new_extra(&input, kconfig_file));
-    if let Err(e) = parsing_result {
-        panic!("{}", e);
+    let parser = nom_kconfig::Parser::new(root_dir).vars(variables);
+    match parser.parse_file(&cli.file) {
+        Ok(kconfig) => println!("Parsed: {:#?}", kconfig),
+        Err(e) => panic!("{}", e),
     }
-    println!("Parsed: {:#?}", parsing_result.unwrap().1);
 
     Ok(())
 }

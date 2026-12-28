@@ -1,10 +1,9 @@
 use std::{
-    fs::{self, File},
-    io::Read,
+    fs,
     path::{self, PathBuf},
 };
 
-use nom_kconfig::{parse_kconfig, KconfigFile, KconfigInput};
+use nom_kconfig::Parser;
 
 fn main() -> std::io::Result<()> {
     let args = std::env::args().collect::<Vec<String>>();
@@ -87,6 +86,7 @@ fn parse_kconfig_files(linux_source: &PathBuf) -> std::io::Result<()> {
     let linux_source = fs::canonicalize(linux_source)?;
     #[allow(clippy::incompatible_msrv)]
     let linux_source = path::absolute(linux_source)?;
+    let parser = Parser::new(&linux_source);
     for entry in walkdir::WalkDir::new(&linux_source)
         .into_iter()
         .filter_map(Result::ok)
@@ -115,22 +115,12 @@ fn parse_kconfig_files(linux_source: &PathBuf) -> std::io::Result<()> {
             .map(|ext| ext.eq("Kconfig"))
             .unwrap_or(false)
         {
-            let mut file = File::open(&path)?;
-            let mut contents = String::new();
-            file.read_to_string(&mut contents)?;
-
             let path_no_root = path.strip_prefix(&linux_source).unwrap();
 
-            let cur_kconfig_file =
-                KconfigFile::new(linux_source.clone(), PathBuf::from(path_no_root));
-            let input = cur_kconfig_file.read_to_string().unwrap();
-            let kconfig_parse_result =
-                parse_kconfig(KconfigInput::new_extra(&input, cur_kconfig_file));
-
-            if let Err(e) = kconfig_parse_result {
-                panic!("{}", e);
+            match parser.parse_file(path_no_root) {
+                Ok(kconfig) => println!("Parsed: {:#?}", kconfig),
+                Err(e) => panic!("{}", e),
             }
-            println!("Parsed: {:#?}", kconfig_parse_result.unwrap().1);
         }
     }
 

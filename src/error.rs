@@ -16,10 +16,13 @@ pub struct Error {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ErrorKind {
     Nom(nom::error::ErrorKind),
     Unknown,
     Incomplete,
+    /// The file cannot be read.
+    Io(std::io::ErrorKind),
     /// An external function returned an error.
     #[cfg(feature = "external-functions")]
     ExternalFunction(String),
@@ -31,6 +34,7 @@ impl fmt::Display for ErrorKind {
             ErrorKind::Nom(kind) => write!(f, "{}", kind.description()),
             ErrorKind::Unknown => write!(f, "unknown"),
             ErrorKind::Incomplete => write!(f, "incomplete"),
+            ErrorKind::Io(kind) => write!(f, "{}", kind),
             #[cfg(feature = "external-functions")]
             ErrorKind::ExternalFunction(message) => write!(f, "{}", message),
         }
