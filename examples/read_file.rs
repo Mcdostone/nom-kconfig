@@ -1,5 +1,4 @@
-use nom_kconfig::{kconfig::parse_kconfig, KconfigFile, KconfigInput};
-use std::path::PathBuf;
+use nom_kconfig::Parser;
 
 const INPUT: &str = r#"
 # This is a comment
@@ -26,9 +25,7 @@ endmenu
 "#;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let kconfig_file = KconfigFile::new(PathBuf::from("/"), PathBuf::from("Kconfig"));
-    let (_remaining, kconfig) =
-        parse_kconfig(KconfigInput::new_extra(INPUT, kconfig_file)).unwrap();
+    let kconfig = Parser::new("/").parse_str(INPUT)?;
     println!("File '{}' contains the following entries:", kconfig.file);
     kconfig.entries.into_iter().for_each(print_entry);
     Ok(())

@@ -1,4 +1,4 @@
-use nom_kconfig::{kconfig::parse_kconfig, Kconfig, KconfigFile, KconfigInput};
+use nom_kconfig::{Kconfig, Parser};
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
@@ -8,18 +8,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .join("linux");
 
     let entries: Vec<PathBuf> = list_kconfig_files(&kernel_directory);
+    let parser = Parser::new(&kernel_directory);
     let mut kconfigs: Vec<Kconfig> = vec![];
     for current_kconfig in entries.iter() {
         let filename = current_kconfig
             .strip_prefix(&kernel_directory)
             .unwrap_or(current_kconfig);
 
-        let kconfig_file = KconfigFile::new(kernel_directory.to_path_buf(), filename.to_path_buf());
-        let input = kconfig_file.read_to_string()?;
-        match parse_kconfig(KconfigInput::new_extra(&input, kconfig_file)) {
-            Ok((_, kconfig)) => kconfigs.push(kconfig),
-            Err(e) => return Err(Box::new(e)),
-        }
+        kconfigs.push(parser.parse_file(filename)?);
     }
 
     println!("{} Kconfig file have been read", kconfigs.len());

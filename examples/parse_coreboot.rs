@@ -1,6 +1,6 @@
 use std::fs;
 
-use nom_kconfig::KconfigFile;
+use nom_kconfig::Parser;
 
 mod parsing;
 mod utils;
@@ -13,10 +13,7 @@ fn main() -> std::io::Result<()> {
     let _ = fs::create_dir(destination.join("site-local"));
     let _ = fs::write(destination.join("site-local").join("Kconfig"), "");
 
-    parsing::parse_kconfig_file(KconfigFile::new(
-        destination.clone(),
-        destination.join("src/Kconfig"),
-    ))?;
+    parsing::parse_kconfig_file(&Parser::new(&destination), &destination, "src/Kconfig")?;
 
     Ok(())
 }

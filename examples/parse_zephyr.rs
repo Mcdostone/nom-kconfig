@@ -1,8 +1,6 @@
-use std::{collections::HashMap, fs};
+use std::fs;
 
-#[cfg(feature = "external-functions")]
-use nom_kconfig::external_functions::ExternalFunctions;
-use nom_kconfig::KconfigFile;
+use nom_kconfig::Parser;
 
 mod parsing;
 mod utils;
@@ -30,28 +28,17 @@ fn main() -> std::io::Result<()> {
     let binary_dir = destination.join("build").join("zephyr");
     let _ = fs::create_dir_all(&binary_dir);
 
-    let kconfig_file = KconfigFile::new_with_vars(
-        destination.clone(),
-        destination.join("Kconfig"),
-        &HashMap::from([
-            ("ZEPHYR_BASE", destination.display().to_string().as_str()),
-            (
-                "KCONFIG_BINARY_DIR",
-                binary_dir.display().to_string().as_str(),
-            ),
-            #[cfg(feature = "external-functions")]
-            ("BOARD", "qemu_x86"),
-            #[cfg(feature = "external-functions")]
-            ("BOARD_QUALIFIERS", "atom"),
-        ]),
-        &HashMap::default(),
-    );
+    let parser = Parser::new(&destination)
+        .var("ZEPHYR_BASE", destination.display().to_string())
+        .var("KCONFIG_BINARY_DIR", binary_dir.display().to_string());
 
     #[cfg(feature = "external-functions")]
-    let kconfig_file = kconfig_file
-        .with_external_functions(ExternalFunctions::new().with("normalize_upper", normalize_upper));
+    let parser = parser
+        .var("BOARD", "qemu_x86")
+        .var("BOARD_QUALIFIERS", "atom")
+        .function("normalize_upper", normalize_upper);
 
-    parsing::parse_kconfig_file(kconfig_file)?;
+    parsing::parse_kconfig_file(&parser, &destination, "Kconfig")?;
 
     Ok(())
 }
