@@ -1,0 +1,64 @@
+name: Playground
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_CHANNEL: stable
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install "${RUST_CHANNEL}" --profile minimal --no-self-update
+          rustup default "${RUST_CHANNEL}"
+          rustup target add wasm32-unknown-unknown
+        env:
+          RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
+        with:
+          workspaces: playground/wasm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # ratchet:actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: cargo test
+        working-directory: playground/wasm
+      - run: npm ci
+        working-directory: playground/web
+      - run: npm run build
+        working-directory: playground/web
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # ratchet:actions/upload-pages-artifact@v5
+        with:
+          path: playground/web/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # ratchet:actions/deploy-pages@v5

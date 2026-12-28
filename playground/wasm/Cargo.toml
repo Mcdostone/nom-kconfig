@@ -1,0 +1,24 @@
+[package]
+name = "nom-kconfig-playground"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "WebAssembly bindings used by the nom-kconfig playground"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nom-kconfig = { path = "../.." }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+# Not a member of the root workspace.
+[workspace]
