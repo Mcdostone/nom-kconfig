@@ -227,10 +227,9 @@ function Ast({ json }: { json: string }) {
 }
 
 function ErrorReport({ error }: { error: ParsingError }) {
-  const position = `line ${error.line}${error.column === null ? "" : `, column ${error.column}`}`;
   return (
     <div className="report" role="alert">
-      <h2>Parsing failed at {position}</h2>
+      <h2>Parsing failed at line {error.line}</h2>
       <p>
         Error reported by the parser: <code>{error.message}</code>
       </p>
