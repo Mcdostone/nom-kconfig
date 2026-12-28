@@ -38,7 +38,7 @@ jobs:
           node-version: 24
       - run: cargo test
         working-directory: playground/wasm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
         working-directory: playground/web
       - run: npm run build
         working-directory: playground/web

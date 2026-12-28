@@ -54,7 +54,8 @@ export function App() {
       setNotice(notice);
       setLoaded(true);
     }
-    load();
+    // Broken links are handled by the function itself.
+    void load();
     // Not triggered by history.replaceState, only when another link is opened.
     window.addEventListener("hashchange", load);
     return () => window.removeEventListener("hashchange", load);
