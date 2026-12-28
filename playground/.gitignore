@@ -1,0 +1,8 @@
+target
+node_modules
+dist
+
+# Ignored by the main .gitignore
+!package.json
+!package-lock.json
+!tsconfig.json
