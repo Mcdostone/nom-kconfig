@@ -13,6 +13,7 @@ keywords = ["parser",  "parsing", "kconfig", "linux-kernel"]
 rust-version = "1.72"
 exclude = [
     ".github",
+    "playground",
 ]
 
 [package.metadata.docs.rs]
