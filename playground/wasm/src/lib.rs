@@ -3,9 +3,9 @@
 //! The page creates a new WebAssembly instance for each parsing, so nothing is ever freed here
 //! and a panic cannot affect the next parsing.
 
-use std::{collections::HashMap, path::PathBuf};
+use std::collections::HashMap;
 
-use nom_kconfig::{error::Error, parse_kconfig, KconfigFile, KconfigInput};
+use nom_kconfig::Parser;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -27,39 +27,24 @@ pub enum Response {
 pub struct ParsingError {
     pub message: String,
     pub line: u32,
-    /// Starts at 1, once the variables are replaced by their values.
-    pub column: Option<usize>,
     /// What was left to parse.
     pub remaining: String,
 }
 
-pub fn parse_source(request: &Request) -> Response {
-    let file = KconfigFile::new_with_vars(
-        PathBuf::new(),
-        PathBuf::from("Kconfig"),
-        &request.variables,
-        &HashMap::new(),
-    );
-    let content = file.preprocess_content(request.source.clone());
-    let result = parse_kconfig(KconfigInput::new_extra(&content, file));
+pub fn parse_source(request: Request) -> Response {
+    let result = Parser::default()
+        .vars(request.variables)
+        .parse_str(&request.source);
     match result {
-        Ok((_, kconfig)) => Response::Ast(
+        Ok(kconfig) => Response::Ast(
             serde_json::to_string_pretty(&kconfig).expect("the AST is always serializable"),
         ),
         Err(error) => Response::Error(ParsingError {
             message: error.kind.to_string(),
             line: error.line,
-            column: column(&content, &error),
             remaining: error.input,
         }),
     }
-}
-
-/// [Error::column] is an offset from the beginning of the file.
-fn column(content: &str, error: &Error) -> Option<usize> {
-    let before = content.get(..error.column)?;
-    let line_start = before.rfind('\n').map_or(0, |newline| newline + 1);
-    Some(before[line_start..].chars().count() + 1)
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -90,7 +75,7 @@ mod ffi {
 
         let request = unsafe { std::slice::from_raw_parts(request, len) };
         let request: Request = serde_json::from_slice(request).expect("invalid request");
-        let response = serde_json::to_vec(&parse_source(&request)).expect("invalid response");
+        let response = serde_json::to_vec(&parse_source(request)).expect("invalid response");
         let response = Box::leak(response.into_boxed_slice());
         ((response.as_ptr() as u64) << 32) | response.len() as u64
     }
@@ -101,7 +86,7 @@ mod tests {
     use super::*;
 
     fn parse(source: &str, variables: &[(&str, &str)]) -> Response {
-        parse_source(&Request {
+        parse_source(Request {
             source: source.to_string(),
             variables: variables
                 .iter()
@@ -124,7 +109,7 @@ mod tests {
         let Response::Error(error) = response else {
             panic!("should not be parsed: {response:?}");
         };
-        assert_eq!((error.line, error.column), (4, Some(3)));
+        assert_eq!(error.line, 4);
         assert_eq!(error.remaining, "é oops\n");
     }
 }
