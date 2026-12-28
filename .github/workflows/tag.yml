@@ -71,7 +71,7 @@ jobs:
   publish:
     needs: tag
     if: ${{ needs.tag.outputs.created == 'true' }}
-    uses: ./.github/workflows/publish.yml
+    uses: $/.github/workflows/publish.yml
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
     permissions:
