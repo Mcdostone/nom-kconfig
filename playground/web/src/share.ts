@@ -1,5 +1,12 @@
+import { LEGACY_VARIANT, type Variant, isVariant } from "./features";
+
 export type Variable = { name: string; value: string };
-export type Snippet = { source: string; variables: Variable[]; version: string };
+export type Snippet = {
+  source: string;
+  variables: Variable[];
+  variant: Variant;
+  version: string;
+};
 
 const PREFIX = "#input=";
 
@@ -26,13 +33,14 @@ export async function decode(hash: string): Promise<Snippet | null> {
   const binary = atob(hash.slice(PREFIX.length).replaceAll("-", "+").replaceAll("_", "/"));
   const compressed = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   const json = await pipe(compressed, new DecompressionStream("deflate-raw"));
-  const { source, variables, version } = JSON.parse(new TextDecoder().decode(json));
+  const { source, variables, variant, version } = JSON.parse(new TextDecoder().decode(json));
   if (typeof source !== "string" || !Array.isArray(variables)) {
     throw new Error("unexpected content");
   }
   return {
     source,
     variables: variables.map((v) => ({ name: String(v?.name ?? ""), value: String(v?.value ?? "") })),
+    variant: isVariant(variant) ? variant : LEGACY_VARIANT,
     version: String(version),
   };
 }
