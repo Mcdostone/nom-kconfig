@@ -1,19 +1,12 @@
 //! Bindings between the playground and the parser.
 //!
-//! The page creates a new WebAssembly instance for each parsing, so nothing is ever freed here
-//! and a panic cannot affect the next parsing.
+//! A panic leaves the WebAssembly instance unusable: the page has to create a new one.
 
 use std::collections::HashMap;
 
 use nom_kconfig::Parser;
-use serde::{Deserialize, Serialize};
-
-#[derive(Deserialize)]
-pub struct Request {
-    pub source: String,
-    #[serde(default)]
-    pub variables: HashMap<String, String>,
-}
+use serde::Serialize;
+use wasm_bindgen::prelude::*;
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -39,10 +32,8 @@ pub struct ParsingError {
     pub remaining: String,
 }
 
-pub fn parse_source(request: Request) -> Response {
-    let result = Parser::default()
-        .vars(request.variables)
-        .parse_str(&request.source);
+pub fn parse_source(source: &str, variables: HashMap<String, String>) -> Response {
+    let result = Parser::default().vars(variables).parse_str(source);
     match result {
         Ok(kconfig) => Response::Ast(Ast {
             json: serde_json::to_string_pretty(&kconfig).expect("the AST is always serializable"),
@@ -56,38 +47,18 @@ pub fn parse_source(request: Request) -> Response {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
-mod ffi {
-    use super::{parse_source, Request};
+/// Called by the page. Returns a [Response]; a panic is thrown as a JavaScript error.
+#[wasm_bindgen]
+pub fn parse(source: &str, variables: JsValue) -> Result<JsValue, JsValue> {
+    let variables = serde_wasm_bindgen::from_value(variables)?;
+    let response = parse_source(source, variables);
+    Ok(serde_wasm_bindgen::to_value(&response)?)
+}
 
-    #[link(wasm_import_module = "playground")]
-    extern "C" {
-        fn report_panic(message: *const u8, len: usize);
-    }
-
-    /// Reserves the memory where the page writes the request.
-    #[no_mangle]
-    pub extern "C" fn allocate(len: usize) -> *mut u8 {
-        Box::leak(vec![0; len].into_boxed_slice()).as_mut_ptr()
-    }
-
-    /// Parses a JSON request and returns a JSON response: its address in the 32 high bits, its length in the low ones.
-    ///
-    /// # Safety
-    /// `request` must come from [allocate], called with the same `len`.
-    #[no_mangle]
-    pub unsafe extern "C" fn parse(request: *const u8, len: usize) -> u64 {
-        std::panic::set_hook(Box::new(|info| {
-            let message = info.to_string();
-            unsafe { report_panic(message.as_ptr(), message.len()) }
-        }));
-
-        let request = unsafe { std::slice::from_raw_parts(request, len) };
-        let request: Request = serde_json::from_slice(request).expect("invalid request");
-        let response = serde_json::to_vec(&parse_source(request)).expect("invalid response");
-        let response = Box::leak(response.into_boxed_slice());
-        ((response.as_ptr() as u64) << 32) | response.len() as u64
-    }
+/// Runs once, when the module is instantiated.
+#[wasm_bindgen(start)]
+fn start() {
+    std::panic::set_hook(Box::new(|info| wasm_bindgen::throw_str(&info.to_string())));
 }
 
 #[cfg(test)]
@@ -95,13 +66,11 @@ mod tests {
     use super::*;
 
     fn parse(source: &str, variables: &[(&str, &str)]) -> Response {
-        parse_source(Request {
-            source: source.to_string(),
-            variables: variables
-                .iter()
-                .map(|(name, value)| (name.to_string(), value.to_string()))
-                .collect(),
-        })
+        let variables = variables
+            .iter()
+            .map(|(name, value)| (name.to_string(), value.to_string()))
+            .collect();
+        parse_source(source, variables)
     }
 
     #[test]

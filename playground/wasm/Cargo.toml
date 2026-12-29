@@ -19,13 +19,16 @@ named-choice = ["nom-kconfig/named-choice"]
 [dependencies]
 nom-kconfig = { path = "../..", default-features = false, features = ["serialize"] }
 serde = { version = "1.0.230", features = ["derive"] }
+serde-wasm-bindgen = "0.6.5"
 serde_json = "1"
+wasm-bindgen = "0.2.130"
 
 [profile.release]
 opt-level = "s"
 lto = true
 codegen-units = 1
-strip = true
+# wasm-bindgen reads the custom sections, and removes them afterwards.
+strip = "debuginfo"
 
 # Not a member of the root workspace.
 [workspace]

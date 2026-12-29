@@ -4,6 +4,8 @@ A static page to see how `nom-kconfig` parses a piece of Kconfig. The parser is 
 
 ```bash
 rustup target add wasm32-unknown-unknown
+# The same version as in wasm/Cargo.lock.
+cargo install --locked wasm-bindgen-cli --version 0.2.130
 cd playground/web
 npm install
 npm run dev
