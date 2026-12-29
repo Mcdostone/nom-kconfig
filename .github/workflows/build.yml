@@ -257,6 +257,7 @@ jobs:
           - linux_next
           - zephyr
           - acrn
+          - px4
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # ratchet:actions/checkout@v6
         with:
