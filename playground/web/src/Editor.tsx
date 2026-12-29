@@ -36,20 +36,27 @@ export function Editor({ value, errorLine, onChange }: Props) {
   }
 
   return (
-    <div className="editor">
-      <div className="gutter" aria-hidden="true">
+    <div className="h-full overflow-auto grid grid-cols-[auto_1fr] focus-within:shadow-[inset_0_2px_var(--symbol)]">
+      <div
+        className="sticky left-0 z-2 py-3 pl-4 pr-3 text-right text-muted bg-sheet select-none font-mono text-[13px] leading-$row"
+        aria-hidden="true"
+      >
         {Array.from({ length: lines }, (_, index) => (
-          <div key={index} className={index + 1 === errorLine ? "error-line" : undefined}>
+          <div key={index} className={index + 1 === errorLine ? "text-danger font-500" : undefined}>
             {index + 1}
           </div>
         ))}
       </div>
-      <div className="code">
+      <div className="code relative min-w-max py-3 pl-1.5 pr-4">
         {errorLine !== undefined && (
-          <div className="error-marker" style={{ top: `calc(${errorLine - 1} * var(--line))` }} />
+          <div
+            className="absolute inset-x-0 mt-3 h-$row bg-danger/12"
+            style={{ top: `calc(${errorLine - 1} * var(--row))` }}
+          />
         )}
-        <div className="highlighted" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
+        <div className="relative" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
         <textarea
+          className="absolute inset-0 size-full py-3 pl-1.5 pr-4 b-0 outline-none resize-none overflow-hidden text-transparent caret-ink bg-transparent"
           aria-label="Kconfig source"
           value={value}
           onChange={(event) => onChange(event.target.value)}

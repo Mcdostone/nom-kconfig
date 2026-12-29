@@ -4,9 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Write some Kconfig, see how nom-kconfig parses it." />
-    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>nom-kconfig playground</title>
+    <script>
+      // Before the first paint, to avoid a flash.
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme) document.documentElement.style.colorScheme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

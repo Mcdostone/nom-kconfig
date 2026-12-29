@@ -1,8 +1,27 @@
-import { createHighlighterCore, type LanguageRegistration } from "shiki/core";
+import {
+  createHighlighterCore,
+  type LanguageRegistration,
+  type ThemeRegistration,
+} from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import json from "shiki/langs/json.mjs";
-import dark from "shiki/themes/github-dark-default.mjs";
-import light from "shiki/themes/github-light-default.mjs";
+
+/** Same colors as the tree and the graph, they follow the color scheme. */
+const theme: ThemeRegistration = {
+  name: "playground",
+  colors: { "editor.foreground": "var(--ink)", "editor.background": "var(--sheet)" },
+  settings: [
+    { scope: "keyword", settings: { foreground: "var(--keyword)" } },
+    { scope: ["storage.type"], settings: { foreground: "var(--type)" } },
+    { scope: ["string"], settings: { foreground: "var(--text)" } },
+    { scope: ["constant"], settings: { foreground: "var(--number)" } },
+    { scope: ["comment", "keyword.operator"], settings: { foreground: "var(--muted)" } },
+    {
+      scope: ["entity.name.function", "variable.other", "support.type.property-name"],
+      settings: { foreground: "var(--symbol)" },
+    },
+  ],
+};
 
 const kconfig: LanguageRegistration = {
   name: "kconfig",
@@ -32,6 +51,7 @@ const kconfig: LanguageRegistration = {
     { include: "#string" },
     { include: "#macro" },
     { match: "\\b(0[xX][0-9a-fA-F]+|\\d+|[ynm])\\b", name: "constant.numeric" },
+    { match: "\\b[A-Z0-9_]*[A-Z][A-Z0-9_]*\\b", name: "variable.other" },
     { match: "&&|\\|\\||!=|<=|>=|:=|\\+=|[=<>!]", name: "keyword.operator" },
   ],
   repository: {
@@ -65,7 +85,7 @@ const kconfig: LanguageRegistration = {
 
 const highlighter = await createHighlighterCore({
   langs: [kconfig, json],
-  themes: [light, dark],
+  themes: [theme],
   engine: createJavaScriptRegexEngine(),
 });
 
@@ -76,7 +96,6 @@ const MAX_LENGTH = 200_000;
 export function highlight(code: string, lang: "kconfig" | "json"): string {
   return highlighter.codeToHtml(code, {
     lang: code.length > MAX_LENGTH ? "text" : lang,
-    themes: { light: "github-light-default", dark: "github-dark-default" },
-    defaultColor: "light-dark()",
+    theme: "playground",
   });
 }

@@ -1,6 +1,7 @@
 target
 node_modules
 dist
+web/src/wasm
 
 # Ignored by the main .gitignore
 !package.json
