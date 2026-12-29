@@ -8,7 +8,7 @@ type Props = {
 };
 
 /** A transparent textarea on top of the code highlighted by shiki. */
-export function Editor({ value, errorLine, onChange }: Props) {
+export function Editor({ value, errorLine, onChange }: Readonly<Props>) {
   const html = useMemo(() => highlight(value, "kconfig"), [value]);
   const lines = value.split("\n").length;
   // Escape then Tab leaves the editor, for keyboard users.

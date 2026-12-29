@@ -9,7 +9,7 @@ export function parseAst(json: string): Json {
   return JSON.parse(json, reviver);
 }
 
-const SOURCES = ["Source", "OSource", "RSource", "OrSource"];
+const SOURCES = new Set(["Source", "OSource", "RSource", "OrSource"]);
 
 /** Files included by the snippet: none of them can be read from the browser. */
 export function sourcedFiles(node: Json): string[] {
@@ -20,7 +20,7 @@ export function sourcedFiles(node: Json): string[] {
     return [];
   }
   return Object.entries(node).flatMap(([key, value]) =>
-    SOURCES.includes(key)
+    SOURCES.has(key)
       ? (value as { kconfigs: { file: string }[] }).kconfigs.map(({ file }) => file)
       : sourcedFiles(value),
   );
@@ -28,7 +28,7 @@ export function sourcedFiles(node: Json): string[] {
 
 type Props = { name?: string; value: Json; depth?: number; openDepth: number };
 
-export function Tree({ name, value, depth = 0, openDepth }: Props) {
+export function Tree({ name, value, depth = 0, openDepth }: Readonly<Props>) {
   const { variant, content } = unwrap(value);
   const label = (
     <>
@@ -72,7 +72,7 @@ export function Tree({ name, value, depth = 0, openDepth }: Props) {
 }
 
 /** Only the innermost variant stands out, the others are there to be exact. */
-function Variant({ path }: { path: string }) {
+function Variant({ path }: Readonly<{ path: string }>) {
   const names = path.split(" › ");
   const last = names.pop();
   return (
@@ -98,11 +98,11 @@ function Scalar({
   name,
   variant,
   value,
-}: {
+}: Readonly<{
   name?: string;
   variant?: string;
   value: Exclude<Json, object> | null;
-}) {
+}>) {
   if (value === null) {
     return <span className="text-muted">null</span>;
   }
@@ -113,7 +113,7 @@ function Scalar({
   return <span className={isSymbol ? "text-symbol" : "text-text"}>{JSON.stringify(value)}</span>;
 }
 
-function Hint({ content }: { content: Json[] | { [key: string]: Json } }) {
+function Hint({ content }: Readonly<{ content: Json[] | { [key: string]: Json } }>) {
   if (Array.isArray(content)) {
     return <span className="text-muted text-xs">{content.length}</span>;
   }

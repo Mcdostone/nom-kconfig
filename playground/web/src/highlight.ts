@@ -30,53 +30,58 @@ const kconfig: LanguageRegistration = {
     { include: "#help" },
     { include: "#comment" },
     {
-      match: "^\\s*(config|menuconfig|configdefault)\\s+([\\w$(){}-]+)",
+      match: String.raw`^\s*(config|menuconfig|configdefault)\s+([\w$(){}-]+)`,
       captures: { 1: { name: "keyword.control" }, 2: { name: "entity.name.function" } },
     },
     {
       match:
-        "^\\s*(mainmenu|menu|endmenu|choice|endchoice|comment|if|endif|[or]source|orsource|source)\\b",
+        String.raw`^\s*(mainmenu|menu|endmenu|choice|endchoice|comment|if|endif|[or]source|orsource|source)\b`,
       captures: { 1: { name: "keyword.control" } },
     },
     {
-      match: "^\\s*(bool|boolean|tristate|string|hex|int|def_(?:bool|tristate|string|hex|int))\\b",
+      match: String.raw`^\s*(bool|boolean|tristate|string|hex|int|def_(?:bool|tristate|string|hex|int))\b`,
       captures: { 1: { name: "storage.type" } },
     },
     {
       match:
-        "^\\s*(prompt|default|depends\\s+on|select|imply|enable|requires|range|visible|option|optional|modules|transitional)\\b",
+        String.raw`^\s*(prompt|default|depends\s+on|select|imply|enable|requires|range|visible|option|optional|modules|transitional)\b`,
       captures: { 1: { name: "keyword.other" } },
     },
-    { match: "\\bif\\b", name: "keyword.control" },
+    { match: String.raw`\bif\b`, name: "keyword.control" },
     { include: "#string" },
     { include: "#macro" },
-    { match: "\\b(0[xX][0-9a-fA-F]+|\\d+|[ynm])\\b", name: "constant.numeric" },
-    { match: "\\b[A-Z0-9_]*[A-Z][A-Z0-9_]*\\b", name: "variable.other" },
-    { match: "&&|\\|\\||!=|<=|>=|:=|\\+=|[=<>!]", name: "keyword.operator" },
+    { match: String.raw`\b(0[xX][0-9a-fA-F]+|\d+|[ynm])\b`, name: "constant.numeric" },
+    { match: String.raw`\b[A-Z0-9_]*[A-Z][A-Z0-9_]*\b`, name: "variable.other" },
+    { match: String.raw`&&|\|\||!=|<=|>=|:=|\+=|[=<>!]`, name: "keyword.operator" },
   ],
   repository: {
     // The text goes on as long as the lines are more indented than the keyword.
     help: {
-      begin: "^(\\s*)(-*\\s*help\\s*-*)\\s*$",
+      begin: String.raw`^(\s*)(-*\s*help\s*-*)\s*$`,
       beginCaptures: { 2: { name: "keyword.other" } },
-      while: "^(?:\\1\\s+\\S|\\s*$)",
+      while: String.raw`^(?:\1\s+\S|\s*$)`,
       contentName: "string.unquoted",
     },
     comment: { match: "#.*$", name: "comment.line" },
-    macro: { begin: "\\$\\(", end: "\\)|$", name: "variable.other", patterns: [{ include: "#macro" }] },
+    macro: {
+      begin: String.raw`\$\(`,
+      end: String.raw`\)|$`,
+      name: "variable.other",
+      patterns: [{ include: "#macro" }],
+    },
     string: {
       patterns: [
         {
           begin: '"',
           end: '"|$',
           name: "string.quoted",
-          patterns: [{ match: "\\\\." }, { include: "#macro" }],
+          patterns: [{ match: String.raw`\\.` }, { include: "#macro" }],
         },
         {
           begin: "'",
           end: "'|$",
           name: "string.quoted",
-          patterns: [{ match: "\\\\." }, { include: "#macro" }],
+          patterns: [{ match: String.raw`\\.` }, { include: "#macro" }],
         },
       ],
     },
