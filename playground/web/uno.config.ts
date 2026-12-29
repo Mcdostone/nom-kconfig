@@ -1,9 +1,24 @@
 import { defineConfig, presetIcons, presetWind4, transformerVariantGroup } from "unocss";
 
+/** Missing from Phosphor: drawn on the same grid, with the same stroke. */
+const half = `
+  <path d="M48 40a32 32 0 1 0 32 32l-28-4Z"/>
+  <path d="M52 103l22 26M66 168l-34 10M82 188l-22 26M108 109V84"/>`;
+const crab = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="128" cy="154" rx="64" ry="46"/>
+    ${half}
+    <g transform="matrix(-1 0 0 1 256 0)">${half}</g>
+  </g>
+</svg>`;
+
 export default defineConfig({
   presets: [
     presetWind4({ preflights: { reset: true } }),
-    presetIcons({ extraProperties: { "flex-shrink": "0" } }),
+    presetIcons({
+      collections: { custom: { crab } },
+      extraProperties: { "flex-shrink": "0" },
+    }),
   ],
   transformers: [transformerVariantGroup()],
   theme: {

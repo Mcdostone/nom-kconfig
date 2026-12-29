@@ -36,7 +36,7 @@ export function Editor({ value, errorLine, onChange }: Readonly<Props>) {
   }
 
   return (
-    <div className="h-full overflow-auto grid grid-cols-[auto_1fr] focus-within:shadow-[inset_0_2px_var(--symbol)]">
+    <div className="h-full overflow-auto grid grid-cols-[auto_1fr]">
       <div
         className="sticky left-0 z-2 py-3 pl-4 pr-3 text-right text-muted bg-sheet select-none font-mono text-[13px] leading-$row"
         aria-hidden="true"

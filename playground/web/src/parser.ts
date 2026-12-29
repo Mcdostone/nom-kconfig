@@ -13,7 +13,7 @@ export type ParsingError = {
 };
 
 export type Result =
-  | { type: "ast"; json: string }
+  | { type: "ast"; json: string; debug: string }
   | { type: "error"; error: ParsingError }
   | { type: "crash"; message: string };
 
@@ -72,7 +72,7 @@ export async function parse(
     const response = JSON.parse(read(Number(packed >> 32n), Number(packed & 0xffffffffn)));
 
     return "ast" in response
-      ? { type: "ast", json: response.ast }
+      ? { type: "ast", ...response.ast }
       : { type: "error", error: response.error };
   } catch (error) {
     return { type: "crash", message: panic ?? String(error) };
