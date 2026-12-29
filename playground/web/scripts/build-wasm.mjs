@@ -1,5 +1,5 @@
 // Cargo features are chosen at compile time: the page needs one module per combination.
-// Each feature enables the next one, so there are only four of them.
+// `kconfiglib` includes the two others, so there are only five of them.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -9,8 +9,15 @@ const output = fileURLToPath(new URL("../src/wasm", import.meta.url));
 const target = "wasm32-unknown-unknown";
 
 mkdirSync(output, { recursive: true });
-for (const variant of ["standard", "named-choice", "glob-wildcard", "kconfiglib"]) {
-  const features = variant === "standard" ? [] : ["--features", variant];
+const variants = [
+  "standard",
+  "named-choice",
+  "glob-wildcard",
+  "glob-wildcard_named-choice",
+  "kconfiglib",
+];
+for (const variant of variants) {
+  const features = variant === "standard" ? [] : ["--features", variant.replace("_", ",")];
   execFileSync(
     "cargo",
     ["build", "--release", "--target", target, ...features],
