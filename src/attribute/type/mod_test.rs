@@ -340,3 +340,27 @@ fn c() {
         ))
     )
 }
+
+/// https://github.com/torvalds/linux/blob/v7.3/sound/soc/codecs/Kconfig
+#[test]
+fn test_parse_type_followed_by_comment() {
+    for (keyword, r#type) in [
+        ("bool", Type::Bool(None)),
+        ("boolean", Type::Bool(None)),
+        ("tristate", Type::Tristate(None)),
+        ("int", Type::Int(None)),
+        ("hex", Type::Hex(None)),
+        ("string", Type::String(None)),
+    ] {
+        let remaining = " # force RT5514_SPI to be built-in to avoid link errors\n\tdefault y";
+        let input = format!("{keyword}{remaining}");
+        assert_parsing_eq!(
+            parse_type,
+            &input,
+            Ok((
+                remaining,
+                Attribute::Type(ConfigType { r#type, r#if: None })
+            ))
+        )
+    }
+}

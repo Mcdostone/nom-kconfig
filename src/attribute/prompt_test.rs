@@ -32,6 +32,18 @@ fn test_parse_prompt_no_quote() {
 }
 
 #[test]
+fn test_parse_prompt_no_quote_is_a_single_word() {
+    for remaining in [" # a comment", " if ARM", "\n\tdefault y"] {
+        let input = format!(" TCC8000{remaining}");
+        assert_parsing_eq!(
+            parse_prompt_value,
+            &input,
+            Ok((remaining, "TCC8000".to_string()))
+        )
+    }
+}
+
+#[test]
 fn test_prompt_to_string() {
     assert_eq!(
         Prompt {
@@ -63,4 +75,17 @@ fn test_prompt_starting_with_hash() {
         input,
         Ok(("", "# Support in-kernel module decompression".to_string()))
     )
+}
+
+/// https://github.com/torvalds/linux/blob/v7.3/rust/kernel/Kconfig.test
+#[test]
+fn test_parse_prompt_with_any_character_between_quotes() {
+    for prompt in ["the Rust `bitfield!` macro", "é ~ @ \\\"quoted\\\"", ""] {
+        let input = format!("\"{prompt}\" if KUNIT");
+        assert_parsing_eq!(
+            parse_prompt_value,
+            &input,
+            Ok((" if KUNIT", prompt.to_string()))
+        )
+    }
 }
