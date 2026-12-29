@@ -32,7 +32,7 @@ const STYLES: Record<Relation, { color: string; dash?: string }> = {
 
 const nodeTypes = { symbol: SymbolCard };
 
-export default function Graph({ ast }: { ast: Json }) {
+export default function Graph({ ast }: Readonly<{ ast: Json }>) {
   const symbols = useMemo(() => collectSymbols(ast), [ast]);
   const count = symbols.symbols.length;
   if (count === 0 || count > MAX_SYMBOLS) {
@@ -51,7 +51,7 @@ export default function Graph({ ast }: { ast: Json }) {
   );
 }
 
-function Flow({ symbols }: { symbols: Symbols }) {
+function Flow({ symbols }: Readonly<{ symbols: Symbols }>) {
   const [nodes, setNodes, onNodesChange] = useNodesState<SymbolNode>([]);
   const [focused, setFocused] = useState<string>();
   const { fitView } = useReactFlow();
@@ -117,7 +117,7 @@ function Flow({ symbols }: { symbols: Symbols }) {
   );
 }
 
-function SymbolCard({ data }: NodeProps<SymbolNode>) {
+function SymbolCard({ data }: Readonly<NodeProps<SymbolNode>>) {
   return (
     <div
       title={data.prompt}

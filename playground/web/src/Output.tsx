@@ -14,7 +14,7 @@ const VIEWS = [
 
 type View = (typeof VIEWS)[number]["id"];
 
-export function Output({ result }: { result?: Result }) {
+export function Output({ result }: Readonly<{ result?: Result }>) {
   const [view, setView] = useState<View>("tree");
   // The key resets what was opened or closed by hand.
   const [tree, setTree] = useState({ key: 0, openDepth: 5 });
@@ -71,7 +71,9 @@ export function Output({ result }: { result?: Result }) {
         {files.length > 0 && (
           <p className="notice">
             <span className="i-ph-warning mt-0.5" />
-            Sourced files cannot be read here, they are shown as empty: {files.join(", ")}
+            <span>
+              Sourced files cannot be read here, they are shown as empty: {files.join(", ")}
+            </span>
           </p>
         )}
         <div className="flex-1 min-h-0 overflow-auto">
@@ -99,29 +101,29 @@ export function Output({ result }: { result?: Result }) {
   );
 }
 
-function JsonView({ json }: { json: string }) {
+function JsonView({ json }: Readonly<{ json: string }>) {
   const html = useMemo(() => highlight(json, "json"), [json]);
   return <div className="code p-4 w-max" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function Status({ result, ast }: { result?: Result; ast?: Json }) {
+function Status({ result, ast }: Readonly<{ result?: Result; ast?: Json }>) {
   const entries = (ast as { entries: Json[] } | undefined)?.entries.length;
   return (
     <div className="h-8 shrink-0 flex items-center gap-4 px-4 b-t b-line bg-frame font-mono text-xs text-muted">
-      <span role="status">
+      <output>
         {result?.type === "ast" && (
           <span className="flex items-center gap-1.5 text-text">
             <span className="i-ph-check" />
-            Parsed
+            <span>Parsed</span>
           </span>
         )}
         {(result?.type === "error" || result?.type === "crash") && (
           <span className="flex items-center gap-1.5 text-danger">
             <span className="i-ph-warning-circle" />
-            Failed
+            <span>Failed</span>
           </span>
         )}
-      </span>
+      </output>
       {entries !== undefined && (
         <span>
           {entries} {entries === 1 ? "entry" : "entries"}
@@ -131,7 +133,7 @@ function Status({ result, ast }: { result?: Result; ast?: Json }) {
   );
 }
 
-function ErrorReport({ error }: { error: ParsingError }) {
+function ErrorReport({ error }: Readonly<{ error: ParsingError }>) {
   return (
     <Report title={`Parsing failed at line ${error.line}`}>
       <p>
@@ -143,7 +145,7 @@ function ErrorReport({ error }: { error: ParsingError }) {
   );
 }
 
-function Report({ title, children }: { title: string; children: React.ReactNode }) {
+function Report({ title, children }: Readonly<{ title: string; children: React.ReactNode }>) {
   return (
     <div className="p-5 flex flex-col gap-3" role="alert">
       <h2 className="font-serif text-2xl leading-tight text-danger">{title}</h2>
@@ -152,7 +154,7 @@ function Report({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-function Excerpt({ children }: { children: string }) {
+function Excerpt({ children }: Readonly<{ children: string }>) {
   return (
     <pre className="p-3 b b-danger/30 rounded-lg bg-danger/8 font-mono text-[13px] whitespace-pre-wrap break-anywhere">
       {children}

@@ -18,7 +18,7 @@ async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | 
 export async function encode(snippet: Snippet): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(snippet));
   const compressed = await pipe(json, new CompressionStream("deflate-raw"));
-  const binary = Array.from(compressed, (byte) => String.fromCharCode(byte)).join("");
+  const binary = Array.from(compressed, (byte) => String.fromCodePoint(byte)).join("");
   return PREFIX + btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
@@ -31,11 +31,11 @@ export async function decode(hash: string): Promise<Snippet | null> {
     throw new Error("unknown link format");
   }
   const binary = atob(hash.slice(PREFIX.length).replaceAll("-", "+").replaceAll("_", "/"));
-  const compressed = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const compressed = Uint8Array.from(binary, (char) => char.codePointAt(0)!);
   const json = await pipe(compressed, new DecompressionStream("deflate-raw"));
   const { source, variables, variant, version } = JSON.parse(new TextDecoder().decode(json));
   if (typeof source !== "string" || !Array.isArray(variables)) {
-    throw new Error("unexpected content");
+    throw new TypeError("unexpected content");
   }
   return {
     source,
