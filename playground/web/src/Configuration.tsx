@@ -1,4 +1,4 @@
-import { FEATURES, type Variant, isEnabled, toggle } from "./features";
+import { FEATURES, type Variant, isEnabled, isIncluded, toggle } from "./features";
 import type { Variable } from "./share";
 
 /** The id identifies the row while its name is being typed. */
@@ -75,18 +75,27 @@ export function Configuration({ variables, variant, onVariables, onVariant }: Re
         </fieldset>
         <fieldset>
           <legend className="mb-2 text-muted">Features</legend>
-          {FEATURES.map(({ name, description }, index) => (
-            <label key={name} className="flex items-baseline gap-2 py-0.5 cursor-pointer">
-              <input
-                type="checkbox"
-                className="focus accent-symbol translate-y-0.5"
-                checked={isEnabled(variant, index)}
-                onChange={() => onVariant(toggle(variant, index))}
-              />
-              <span className="font-mono text-[13px]">{name}</span>
-              <span className="text-xs text-muted">{description}</span>
-            </label>
-          ))}
+          {FEATURES.map(({ name, description }) => {
+            const included = isIncluded(variant, name);
+            return (
+              <label
+                key={name}
+                className={`flex items-baseline gap-2 py-0.5 ${included ? "cursor-not-allowed" : "cursor-pointer"}`}
+              >
+                <input
+                  type="checkbox"
+                  className="focus accent-symbol translate-y-0.5"
+                  checked={isEnabled(variant, name)}
+                  disabled={included}
+                  onChange={() => onVariant(toggle(variant, name))}
+                />
+                <span className={`font-mono text-[13px] ${included ? "text-muted" : ""}`}>{name}</span>
+                <span className="text-xs text-muted">
+                  {included ? "included in kconfiglib" : description}
+                </span>
+              </label>
+            );
+          })}
         </fieldset>
       </div>
     </section>
