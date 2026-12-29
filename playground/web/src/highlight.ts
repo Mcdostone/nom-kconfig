@@ -88,8 +88,26 @@ const kconfig: LanguageRegistration = {
   },
 };
 
+/** What `{:#?}` prints: only a small part of the Rust syntax. */
+const rustDebug: LanguageRegistration = {
+  name: "rust-debug",
+  scopeName: "source.rust-debug",
+  patterns: [
+    {
+      begin: '"',
+      end: '"',
+      name: "string.quoted",
+      patterns: [{ match: String.raw`\\.` }],
+    },
+    { match: String.raw`\b[a-z_]\w*(?=:)`, name: "variable.other" },
+    { match: String.raw`\b(true|false)\b|-?\b\d+\b`, name: "constant" },
+    { match: String.raw`\b[A-Z]\w*\b`, name: "storage.type" },
+  ],
+  repository: {},
+};
+
 const highlighter = await createHighlighterCore({
-  langs: [kconfig, json],
+  langs: [kconfig, json, rustDebug],
   themes: [theme],
   engine: createJavaScriptRegexEngine(),
 });
@@ -98,7 +116,7 @@ const highlighter = await createHighlighterCore({
 const MAX_LENGTH = 200_000;
 
 /** The code is escaped by shiki. */
-export function highlight(code: string, lang: "kconfig" | "json"): string {
+export function highlight(code: string, lang: "kconfig" | "json" | "rust-debug"): string {
   return highlighter.codeToHtml(code, {
     lang: code.length > MAX_LENGTH ? "text" : lang,
     theme: "playground",
