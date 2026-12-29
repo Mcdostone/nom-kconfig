@@ -36,8 +36,7 @@ jobs:
       - name: Install wasm-bindgen
         # The version must be the same as the one of the crate.
         run: |
-          version="$(cargo metadata --locked --format-version 1 | jq -r '.packages[] | select(.name == "wasm-bindgen") | .version')"
-          cargo install --locked wasm-bindgen-cli --version "${version}"
+          cargo install --locked wasm-bindgen-cli
         working-directory: playground/wasm
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # ratchet:actions/setup-node@v7
         with:
