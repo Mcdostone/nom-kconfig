@@ -1,0 +1,5 @@
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # actionlint does not know the self-repository syntax (`$/path`) yet.
+      - 'reusable workflow call "\$/\.github/workflows/[^"]+" at "uses" is not following the format'

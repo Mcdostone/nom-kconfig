@@ -34,8 +34,8 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
