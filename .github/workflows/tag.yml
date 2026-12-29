@@ -37,9 +37,9 @@ jobs:
         run: git fetch --tags origin
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
 

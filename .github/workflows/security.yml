@@ -32,9 +32,9 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - name: Install cargo-edit
@@ -51,9 +51,9 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - name: Install cargo-outdated
@@ -104,4 +104,6 @@ jobs:
           persist-credentials: false
       - name: Run zizmor
         uses: zizmorcore/zizmor-action@3dc1ecc9bcb9e94e9b2c709687979e1298497054 # v0.6.2
+        with:
+          config: ./.github/zizmor.yml
 

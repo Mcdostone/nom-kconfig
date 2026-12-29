@@ -33,9 +33,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -54,9 +54,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -104,9 +104,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -125,9 +125,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -146,9 +146,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # ratchet:EmbarkStudios/cargo-deny-action@v2
@@ -167,9 +167,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -264,9 +264,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -286,9 +286,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -309,9 +309,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
@@ -409,7 +409,7 @@ jobs:
           key: ${{ matrix.platforms.target }}
       - name: Build
         shell: bash
-        run: cargo build --locked --target "${TARGET}" ${FEATURES}
+        run: cargo build --locked --target "${TARGET}" "${FEATURES}"
         env:
           TARGET: ${{ matrix.platforms.target }}
           FEATURES: ${{ matrix.platforms.features }}

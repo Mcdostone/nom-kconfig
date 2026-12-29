@@ -33,9 +33,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - id: release
@@ -70,7 +70,7 @@ jobs:
   publish-to-registry:
     runs-on: ubuntu-latest
     name: Publish to registry
-    needs: [create-release]
+    needs: [version, create-release]
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
@@ -85,9 +85,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: |
-          rustup update --no-self-update ${RUST_CHANNEL}
-          rustup component add --toolchain ${RUST_CHANNEL} cargo
-          rustup default ${RUST_CHANNEL}
+          rustup update --no-self-update "${RUST_CHANNEL}"
+          rustup component add --toolchain "${RUST_CHANNEL}" cargo
+          rustup default "${RUST_CHANNEL}"
         env:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
 
