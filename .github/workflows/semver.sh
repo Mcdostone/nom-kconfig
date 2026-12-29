@@ -108,7 +108,7 @@ function usage_version {
 # only "prerelease" is normalized to "prerel".
 
 function normalize_part {
-    if [ "$1" == "prerelease" ]
+    if [[ "$1" == "prerelease" ]]
     then
 	echo "prerel"
     else
@@ -120,7 +120,7 @@ function validate_version {
   local version=$1
   if [[ "$version" =~ $SEMVER_REGEX ]]; then
     # if a second argument is passed, store the result in var named by $2
-    if [ "$#" -eq "2" ]; then
+    if [[ "$#" -eq "2" ]]; then
       local major=${BASH_REMATCH[1]}
       local minor=${BASH_REMATCH[2]}
       local patch=${BASH_REMATCH[3]}
@@ -140,12 +140,12 @@ function is_nat {
 }
 
 function is_null {
-    [ -z "$1" ]
+    [[ -z "$1" ]]
 }
 
 function order_nat {
-    [ "$1" -lt "$2" ] && { echo -1 ; return ; }
-    [ "$1" -gt "$2" ] && { echo 1 ; return ; }
+    [[ "$1" -lt "$2" ]] && { echo -1 ; return ; }
+    [[ "$1" -gt "$2" ]] && { echo 1 ; return ; }
     echo 0
 }
 
@@ -173,7 +173,7 @@ function compare_fields {
 
     while true
     do
-        [ $order -ne 0 ] && { echo $order ; return ; }
+        [[ $order -ne 0 ]] && { echo $order ; return ; }
 
         : $(( i++ ))
         left="${leftfield[$i]}"
@@ -202,7 +202,7 @@ function compare_version {
   local right=( "${V_[0]}" "${V_[1]}" "${V_[2]}" )
 
   order=$(compare_fields left right)
-  [ "$order" -ne 0 ] && { echo "$order" ; return ; }
+  [[ "$order" -ne 0 ]] && { echo "$order" ; return ; }
 
   # compare pre-release ids when M.m.p are equal
 
@@ -214,9 +214,9 @@ function compare_version {
   # if left and right have no pre-release part, then left equals right
   # if only one of left/right has pre-release part, that one is less than simple M.m.p
 
-  [ -z "$prerel" ] && [ -z "$prerel_" ] && { echo 0  ; return ; }
-  [ -z "$prerel" ]                      && { echo 1  ; return ; }
-                      [ -z "$prerel_" ] && { echo -1 ; return ; }
+  [[ -z "$prerel" ]] && [[ -z "$prerel_" ]] && { echo 0  ; return ; }
+  [[ -z "$prerel" ]]                      && { echo 1  ; return ; }
+                      [[ -z "$prerel_" ]] && { echo -1 ; return ; }
 
   # otherwise, compare the pre-release id's
 
@@ -227,7 +227,7 @@ function compare_version {
 #                  usage: render_prerel numeric [prefix-string]
 #
 function render_prerel {
-    if [ -z "$2" ]
+    if [[ -z "$2" ]]
     then
         echo "${1}"
     else
@@ -280,9 +280,9 @@ function bump_prerel {
     prev_numeric="${prerel_parts[1]}"
 
     # case two: bump or append numeric to previous pre-release part
-    if [ "$proto" == "+" ]                      # dummy "+" indicates no prototype argument provided
+    if [[ "$proto" == "+" ]]                      # dummy "+" indicates no prototype argument provided
     then
-        if [ -n "$prev_numeric" ]
+        if [[ -n "$prev_numeric" ]]
         then
             : $(( ++prev_numeric ))             # previous pre-release is already numbered, bump it
             render_prerel "$prev_numeric" "$prev_prefix"
@@ -293,10 +293,10 @@ function bump_prerel {
     fi
 
     # case three: set, bump, or append using prototype prefix
-    if [  "$prev_prefix" != "$proto" ]
+    if [[ "$prev_prefix" != "$proto" ]]
     then
         render_prerel 1 "$proto"                # proto not same pre-release; set and start at '1'
-    elif [ -n "$prev_numeric" ]
+    elif [[ -n "$prev_numeric" ]]
     then
         : $(( ++prev_numeric ))                 # pre-release is numbered; bump it
         render_prerel "$prev_numeric" "$prev_prefix"
@@ -374,15 +374,15 @@ function command_diff {
   local v2_prere="${v2_parts[3]}"
   local v2_build="${v2_parts[4]}"
 
-  if [ "${v1_major}" != "${v2_major}" ]; then
+  if [[ "${v1_major}" != "${v2_major}" ]]; then
     echo "major"
-  elif [ "${v1_minor}" != "${v2_minor}" ]; then
+  elif [[ "${v1_minor}" != "${v2_minor}" ]]; then
     echo "minor"
-  elif [ "${v1_patch}" != "${v2_patch}" ]; then
+  elif [[ "${v1_patch}" != "${v2_patch}" ]]; then
     echo "patch"
-  elif [ "${v1_prere}" != "${v2_prere}" ]; then
+  elif [[ "${v1_prere}" != "${v2_prere}" ]]; then
     echo "prerelease"
-  elif [ "${v1_build}" != "${v2_build}" ]; then
+  elif [[ "${v1_build}" != "${v2_build}" ]]; then
     echo "build"
   fi
 }
