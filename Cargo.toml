@@ -43,7 +43,7 @@ harness = false
 
 [features]
 default = ["display", "hash", "serialize", "deserialize", "kconfiglib"]
-glob-wildcard = ["dep:glob", "named-choice"]
+glob-wildcard = ["dep:glob"]
 kconfiglib = ["glob-wildcard", "named-choice"]
 named-choice = []
 display = []
