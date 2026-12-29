@@ -89,7 +89,7 @@ jobs:
           RUST_CHANNEL: ${{ matrix.rust }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - name: Run cargo build
-        run: cargo build
+        run: cargo build --locked
 
   lockfile:
     name: Lockfile
