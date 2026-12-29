@@ -3,21 +3,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path ../wasm/Cargo.toml",
+    "wasm": "node scripts/build-wasm.mjs",
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && tsc && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource/dm-mono": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@xyflow/react": "^13.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-resizable-panels": "^4.28.2",
     "shiki": "^4.8.2"
   },
   "devDependencies": {
+    "@iconify-json/ph": "^1.2.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
+    "unocss": "^66.15.0",
     "vite": "^8.4.6"
   }
 }

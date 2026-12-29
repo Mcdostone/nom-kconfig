@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
+import { Configuration } from "./Configuration";
 import { Editor } from "./Editor";
-import { highlight } from "./highlight";
-import { type ParsingError, type Result, parse } from "./parser";
-import { type Variable, decode, encode } from "./share";
-import { Tree, parseAst, sourcedFiles } from "./Tree";
+import { DEFAULT_VARIANT, type Variant } from "./features";
+import { Output } from "./Output";
+import { type Result, parse } from "./parser";
+import { type Snippet, type Variable, decode, encode } from "./share";
 
 const EXAMPLE = {
   source: `mainmenu "Example for $(SRCARCH)"
@@ -18,20 +20,24 @@ config EFI
 	  by UEFI firmware.
 
 menu "Memory"
+	depends on MMU
 
 config NR_CPUS
 	int "Maximum number of CPUs"
 	range 2 512
 	default 64
+	imply NUMA
 
 endmenu
 `,
   variables: [{ name: "SRCARCH", value: "riscv" }],
+  variant: DEFAULT_VARIANT,
 };
 
 export function App() {
   const [source, setSource] = useState("");
   const [variables, setVariables] = useState<Variable[]>([]);
+  const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [result, setResult] = useState<Result>();
@@ -39,7 +45,7 @@ export function App() {
 
   useEffect(() => {
     async function load() {
-      let snippet: { source: string; variables: Variable[]; version?: string } = EXAMPLE;
+      let snippet: Omit<Snippet, "version"> & { version?: string } = EXAMPLE;
       let notice: string | undefined;
       try {
         snippet = (await decode(location.hash)) ?? EXAMPLE;
@@ -51,6 +57,7 @@ export function App() {
       }
       setSource(snippet.source);
       setVariables(snippet.variables);
+      setVariant(snippet.variant);
       setNotice(notice);
       setLoaded(true);
     }
@@ -69,8 +76,12 @@ export function App() {
     const timer = setTimeout(async () => {
       const defined = variables.filter(({ name }) => name !== "");
       const [hash, result] = await Promise.all([
-        encode({ source, variables: defined, version: __PARSER_VERSION__ }),
-        parse(source, Object.fromEntries(defined.map(({ name, value }) => [name, value]))),
+        encode({ source, variables: defined, variant, version: __PARSER_VERSION__ }),
+        parse(
+          source,
+          Object.fromEntries(defined.map(({ name, value }) => [name, value])),
+          variant,
+        ),
       ]);
       if (!outdated) {
         history.replaceState(null, "", hash);
@@ -81,7 +92,7 @@ export function App() {
       outdated = true;
       clearTimeout(timer);
     };
-  }, [source, variables, loaded]);
+  }, [source, variables, variant, loaded]);
 
   async function copyLink() {
     try {
@@ -93,149 +104,142 @@ export function App() {
     }
   }
 
+  const narrow = useNarrow();
+  const columns = useDefaultLayout({ id: narrow ? "stacked" : "columns" });
+  const rows = useDefaultLayout({ id: "rows" });
+
   return (
-    <>
-      <header>
-        <h1>nom-kconfig playground</h1>
-        <span className="version">{__PARSER_VERSION__}</span>
-        <a href="https://github.com/Mcdostone/nom-kconfig">GitHub</a>
-        <button type="button" className="primary" onClick={copyLink}>
-          {copied ? "Link copied" : "Copy link"}
+    <div className="min-h-dvh md:h-dvh flex flex-col gap-3 p-3 sm:p-4 font-sans text-sm text-ink">
+      <header className="flex items-center gap-2 px-1">
+        <h1 className="whitespace-nowrap flex items-baseline gap-2.5">
+          <span className="font-serif text-3xl leading-none">nom-kconfig</span>
+          <span className="lt-sm:hidden text-muted">playground</span>
+          <span className="lt-sm:hidden font-mono text-xs text-muted">v{__PARSER_VERSION__}</span>
+        </h1>
+        <span className="flex-1" />
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Switch between light and dark"
+          onClick={toggleTheme}
+        >
+          <span className="i-ph-moon" />
+        </button>
+        <a
+          className="icon-button"
+          href="https://github.com/Mcdostone/nom-kconfig"
+          aria-label="GitHub"
+        >
+          <span className="i-ph-github-logo" />
+        </a>
+        <button
+          type="button"
+          className="focus h-8 px-3.5 whitespace-nowrap flex items-center gap-1.5 rounded-full bg-ink text-sheet font-500 cursor-pointer transition hover:opacity-85 active:scale-97"
+          onClick={copyLink}
+        >
+          <span className={copied ? "i-ph-check" : "i-ph-link"} />
+          <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
         </button>
       </header>
       {notice && (
-        <p className="notice" role="status">
-          {notice}
-          <button type="button" onClick={() => setNotice(undefined)}>
-            Dismiss
-          </button>
-        </p>
-      )}
-      <main>
-        <section aria-label="Kconfig">
-          <Variables variables={variables} onChange={setVariables} />
-          <Editor
-            value={source}
-            errorLine={result?.type === "error" ? result.error.line : undefined}
-            onChange={setSource}
-          />
-        </section>
-        <section aria-label="Result">
-          {result?.type === "ast" && <Ast json={result.json} />}
-          {result?.type === "error" && <ErrorReport error={result.error} />}
-          {result?.type === "crash" && (
-            <div className="report" role="alert">
-              <h2>The parser crashed</h2>
-              <pre>{result.message}</pre>
-            </div>
-          )}
-        </section>
-      </main>
-    </>
-  );
-}
-
-function Variables({
-  variables,
-  onChange,
-}: {
-  variables: Variable[];
-  onChange(variables: Variable[]): void;
-}) {
-  function update(index: number, change: Partial<Variable>) {
-    onChange(variables.map((v, i) => (i === index ? { ...v, ...change } : v)));
-  }
-
-  return (
-    <div className="toolbar">
-      <span>Variables</span>
-      {variables.map(({ name, value }, index) => (
-        <span key={index} className="variable">
-          <input
-            aria-label="Variable name"
-            placeholder="NAME"
-            value={name}
-            onChange={(event) => update(index, { name: event.target.value })}
-          />
-          =
-          <input
-            aria-label={`Value of ${name || "the variable"}`}
-            placeholder="value"
-            value={value}
-            onChange={(event) => update(index, { value: event.target.value })}
-          />
+        <p className="notice b b-number/30 rounded-xl items-center" role="status">
+          <span className="flex-1">{notice}</span>
           <button
             type="button"
-            aria-label={`Remove ${name || "the variable"}`}
-            onClick={() => onChange(variables.filter((_, i) => i !== index))}
+            className="icon-button size-6"
+            aria-label="Dismiss"
+            onClick={() => setNotice(undefined)}
           >
-            ×
+            <span className="i-ph-x" />
           </button>
-        </span>
-      ))}
-      <button type="button" onClick={() => onChange([...variables, { name: "", value: "" }])}>
-        Add
-      </button>
-    </div>
-  );
-}
-
-function Ast({ json }: { json: string }) {
-  const [view, setView] = useState<"tree" | "json">("tree");
-  // The key resets what was opened or closed by hand.
-  const [tree, setTree] = useState({ key: 0, openDepth: 5 });
-  const ast = useMemo(() => parseAst(json), [json]);
-  const files = useMemo(() => sourcedFiles(ast), [ast]);
-  const html = useMemo(() => (view === "json" ? highlight(json, "json") : ""), [view, json]);
-
-  return (
-    <>
-      <div className="toolbar">
-        <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>
-          Tree
-        </button>
-        <button type="button" aria-pressed={view === "json"} onClick={() => setView("json")}>
-          JSON
-        </button>
-        {view === "tree" && (
-          <span className="actions">
-            <button
-              type="button"
-              onClick={() => setTree({ key: tree.key + 1, openDepth: Number.POSITIVE_INFINITY })}
-            >
-              Expand all
-            </button>
-            <button type="button" onClick={() => setTree({ key: tree.key + 1, openDepth: 2 })}>
-              Collapse
-            </button>
-          </span>
-        )}
-      </div>
-      {files.length > 0 && (
-        <p className="notice">
-          Sourced files cannot be read here, they are shown as empty: {files.join(", ")}
         </p>
       )}
-      {view === "tree" ? (
-        <div className="tree">
-          <Tree key={tree.key} value={ast} openDepth={tree.openDepth} />
-        </div>
-      ) : (
-        <div className="json" dangerouslySetInnerHTML={{ __html: html }} />
-      )}
-    </>
+      <main className="h-[170dvh] md:(h-auto flex-1 min-h-0)">
+        <Group
+          key={narrow ? "stacked" : "columns"}
+          orientation={narrow ? "vertical" : "horizontal"}
+          defaultLayout={columns.defaultLayout}
+          onLayoutChanged={columns.onLayoutChanged}
+        >
+          <Panel id="left" defaultSize="50" minSize="20">
+            <Group
+              orientation="vertical"
+              defaultLayout={rows.defaultLayout}
+              onLayoutChanged={rows.onLayoutChanged}
+            >
+              <Panel id="input" defaultSize="68" minSize="20">
+                <section className="frame" aria-label="Input">
+                  <h2 className="frame-header">
+                    <span className="i-ph-file-code" />
+                    Input
+                  </h2>
+                  <div className="sheet overflow-hidden">
+                    <Editor
+                      value={source}
+                      errorLine={result?.type === "error" ? result.error.line : undefined}
+                      onChange={setSource}
+                    />
+                  </div>
+                </section>
+              </Panel>
+              <Handle vertical />
+              <Panel id="configuration" defaultSize="32" minSize="40px">
+                <Configuration
+                  variables={variables}
+                  variant={variant}
+                  onVariables={setVariables}
+                  onVariant={setVariant}
+                />
+              </Panel>
+            </Group>
+          </Panel>
+          <Handle vertical={narrow} />
+          <Panel id="output" defaultSize="50" minSize="20">
+            <Output result={result} />
+          </Panel>
+        </Group>
+      </main>
+    </div>
   );
 }
 
-function ErrorReport({ error }: { error: ParsingError }) {
+/** Between two panels. Resizes them with the pointer or the arrow keys. */
+function Handle({ vertical = false }: { vertical?: boolean }) {
   return (
-    <div className="report" role="alert">
-      <h2>Parsing failed at line {error.line}</h2>
-      <p>
-        Error reported by the parser: <code>{error.message}</code>
-      </p>
-      <p>It stopped here:</p>
-      <pre>{error.remaining.split("\n").slice(0, 10).join("\n")}</pre>
-    </div>
+    <Separator
+      aria-label="Resize the panels"
+      className={`group flex items-center justify-center outline-none ${vertical ? "h-3" : "w-3"}`}
+    >
+      <span
+        className={`rounded-full bg-line transition-colors group-hover:bg-symbol group-focus-visible:bg-symbol group-data-[separator=active]:bg-symbol ${
+          vertical ? "h-1 w-10" : "w-1 h-10"
+        }`}
+      />
+    </Separator>
   );
+}
+
+/** The breakpoint is the one of the `md:` classes. */
+const wide = window.matchMedia("(min-width: 48rem)");
+
+function useNarrow(): boolean {
+  return !useSyncExternalStore(
+    (listener) => {
+      wide.addEventListener("change", listener);
+      return () => wide.removeEventListener("change", listener);
+    },
+    () => wide.matches,
+  );
+}
+
+function toggleTheme() {
+  const { style } = document.documentElement;
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const theme = (style.colorScheme || systemTheme) === "dark" ? "light" : "dark";
+  style.colorScheme = theme;
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // Not remembered when the storage is disabled.
+  }
 }

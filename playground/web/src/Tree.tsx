@@ -32,16 +32,17 @@ export function Tree({ name, value, depth = 0, openDepth }: Props) {
   const { variant, content } = unwrap(value);
   const label = (
     <>
-      {name !== undefined && <span className="key">{name}</span>}
-      {variant && <span className="variant">{variant}</span>}
+      {name !== undefined && <span className="text-muted mr-2">{name}</span>}
+      {variant && <Variant path={variant} />}
     </>
   );
+  const row = `${depth > 0 ? "ml-1.75 pl-4 b-l b-dashed b-line" : ""} py-0.5`;
 
   if (content === null || typeof content !== "object") {
     return (
-      <div className="leaf">
+      <div className={`${row} whitespace-pre-wrap break-anywhere`}>
         {label}
-        {!(variant && content === null) && <Scalar value={content} />}
+        {!(variant && content === null) && <Scalar name={name} variant={variant} value={content} />}
       </div>
     );
   }
@@ -49,18 +50,19 @@ export function Tree({ name, value, depth = 0, openDepth }: Props) {
   const children = Object.entries(content);
   if (children.length === 0) {
     return (
-      <div className="leaf">
+      <div className={row}>
         {label}
-        <span className="hint">{Array.isArray(content) ? "[]" : "{}"}</span>
+        <span className="text-muted">{Array.isArray(content) ? "[]" : "{}"}</span>
       </div>
     );
   }
 
   return (
-    <details open={depth < openDepth}>
-      <summary>
+    <details className={row} open={depth < openDepth}>
+      <summary className="focus flex items-center rounded-md cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-ink/5">
+        <span className="i-ph-caret-right mr-1.5 text-xs text-muted transition-transform [[open]>summary>&]:rotate-90" />
         {label}
-        <span className="hint">{hint(content)}</span>
+        <Hint content={content} />
       </summary>
       {children.map(([key, child]) => (
         <Tree key={key} name={key} value={child} depth={depth + 1} openDepth={openDepth} />
@@ -69,13 +71,57 @@ export function Tree({ name, value, depth = 0, openDepth }: Props) {
   );
 }
 
-function Scalar({ value }: { value: Exclude<Json, object> | null }) {
-  const type = value === null ? "null" : typeof value;
+/** Only the innermost variant stands out, the others are there to be exact. */
+function Variant({ path }: { path: string }) {
+  const names = path.split(" › ");
+  const last = names.pop();
   return (
-    <span className={`scalar ${type}`}>
-      {typeof value === "string" ? JSON.stringify(value) : String(value)}
-    </span>
+    <>
+      {names.length > 0 && <span className="text-muted text-xs mr-1.5">{names.join(" › ")} ›</span>}
+      <span className={`${chip(path)} mr-2`}>{last}</span>
+    </>
   );
+}
+
+/** Same colors as in the editor. */
+function chip(variant: string): string {
+  if (variant === "Type") {
+    return "chip-type";
+  }
+  if (/(^|› )(Constant|Number)\b/.test(variant)) {
+    return "chip-number";
+  }
+  return /NonConstant|Symbol|Atom|Term/.test(variant) ? "chip-symbol" : "chip-keyword";
+}
+
+function Scalar({
+  name,
+  variant,
+  value,
+}: {
+  name?: string;
+  variant?: string;
+  value: Exclude<Json, object> | null;
+}) {
+  if (value === null) {
+    return <span className="text-muted">null</span>;
+  }
+  if (typeof value !== "string") {
+    return <span className="text-number">{String(value)}</span>;
+  }
+  const isSymbol = name === "symbol" || variant?.endsWith("NonConstant");
+  return <span className={isSymbol ? "text-symbol" : "text-text"}>{JSON.stringify(value)}</span>;
+}
+
+function Hint({ content }: { content: Json[] | { [key: string]: Json } }) {
+  if (Array.isArray(content)) {
+    return <span className="text-muted text-xs">{content.length}</span>;
+  }
+  if (typeof content.symbol === "string") {
+    return <span className="text-symbol truncate">{content.symbol}</span>;
+  }
+  const title = content.prompt ?? content.name ?? content.file;
+  return typeof title === "string" && <span className="text-text truncate">{title}</span>;
 }
 
 /** Rust enums are serialized as `{ "Variant": content }`. */
@@ -89,12 +135,4 @@ function unwrap(value: Json): { variant?: string; content: Json } {
     }
   }
   return { content: value };
-}
-
-function hint(content: Json[] | { [key: string]: Json }): string {
-  if (Array.isArray(content)) {
-    return `[${content.length}]`;
-  }
-  const title = content.symbol ?? content.prompt ?? content.name ?? content.file;
-  return typeof title === "string" ? title : "";
 }
