@@ -18,9 +18,17 @@ pub struct Request {
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Response {
-    /// The parsed file, already serialized: JavaScript would round the 64-bit integers.
-    Ast(String),
+    Ast(Ast),
     Error(ParsingError),
+}
+
+/// The parsed file, in each of the formats shown as text.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Ast {
+    /// Already serialized: JavaScript would round the 64-bit integers.
+    pub json: String,
+    /// What `{:#?}` prints.
+    pub debug: String,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -36,9 +44,10 @@ pub fn parse_source(request: Request) -> Response {
         .vars(request.variables)
         .parse_str(&request.source);
     match result {
-        Ok(kconfig) => Response::Ast(
-            serde_json::to_string_pretty(&kconfig).expect("the AST is always serializable"),
-        ),
+        Ok(kconfig) => Response::Ast(Ast {
+            json: serde_json::to_string_pretty(&kconfig).expect("the AST is always serializable"),
+            debug: format!("{kconfig:#?}"),
+        }),
         Err(error) => Response::Error(ParsingError {
             message: error.kind.to_string(),
             line: error.line,
@@ -100,7 +109,9 @@ mod tests {
         let Response::Ast(ast) = parse("config $(NAME)\n\tbool\n", &[("NAME", "KVM")]) else {
             panic!("should be parsed");
         };
-        assert!(ast.contains(r#""symbol": "KVM""#));
+        assert!(ast.json.contains(r#""symbol": "KVM""#));
+        assert!(ast.debug.starts_with("Kconfig {\n"));
+        assert!(ast.debug.contains(r#"symbol: "KVM","#));
     }
 
     #[test]

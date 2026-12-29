@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { highlight } from "./highlight";
 import type { ParsingError, Result } from "./parser";
 import { type Json, Tree, parseAst, sourcedFiles } from "./Tree";
@@ -10,6 +10,7 @@ const VIEWS = [
   { id: "tree", label: "Tree", icon: "i-ph-tree-view" },
   { id: "graph", label: "Graph", icon: "i-ph-graph" },
   { id: "json", label: "JSON", icon: "i-ph-brackets-curly" },
+  { id: "debug", label: "Debug", icon: "i-custom-crab" },
 ] as const;
 
 type View = (typeof VIEWS)[number]["id"];
@@ -22,8 +23,31 @@ export function Output({ result }: Readonly<{ result?: Result }>) {
   const ast = useMemo(() => (json === undefined ? undefined : parseAst(json)), [json]);
   const files = useMemo(() => (ast === undefined ? [] : sourcedFiles(ast)), [ast]);
 
+  const section = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+
+  // Ctrl+A selects the output only, once it was clicked. The graph has no text to select.
+  useEffect(() => {
+    if (view === "graph") {
+      return;
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      const selectAll =
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === "a";
+      if (selectAll && content.current && isActive(section.current)) {
+        event.preventDefault();
+        getSelection()?.selectAllChildren(content.current);
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [view]);
+
   return (
-    <section className="frame" aria-label="Output">
+    <section ref={section} className="frame" aria-label="Output">
       <div className="frame-header">
         <div role="radiogroup" aria-label="View" className="flex gap-0.5">
           {VIEWS.map(({ id, label, icon }) => (
@@ -38,7 +62,7 @@ export function Output({ result }: Readonly<{ result?: Result }>) {
                 checked={view === id}
                 onChange={() => setView(id)}
               />
-              <span className={icon} />
+              <span className={`lt-sm:hidden ${icon}`} />
               {label}
             </label>
           ))}
@@ -76,7 +100,7 @@ export function Output({ result }: Readonly<{ result?: Result }>) {
             </span>
           </p>
         )}
-        <div className="flex-1 min-h-0 overflow-auto">
+        <div ref={content} className="flex-1 min-h-0 overflow-auto">
           {ast !== undefined && json !== undefined && view === "tree" && (
             <div className="p-4 font-mono text-[13px]">
               <Tree key={tree.key} value={ast} openDepth={tree.openDepth} />
@@ -87,7 +111,10 @@ export function Output({ result }: Readonly<{ result?: Result }>) {
               <Graph ast={ast} />
             </Suspense>
           )}
-          {json !== undefined && view === "json" && <JsonView json={json} />}
+          {json !== undefined && view === "json" && <Code code={json} lang="json" />}
+          {result?.type === "ast" && view === "debug" && (
+            <Code code={result.debug} lang="rust-debug" />
+          )}
           {result?.type === "error" && <ErrorReport error={result.error} />}
           {result?.type === "crash" && (
             <Report title="The parser crashed">
@@ -101,8 +128,16 @@ export function Output({ result }: Readonly<{ result?: Result }>) {
   );
 }
 
-function JsonView({ json }: Readonly<{ json: string }>) {
-  const html = useMemo(() => highlight(json, "json"), [json]);
+/** Clicking on plain text moves the selection there, but not the focus. */
+function isActive(element: HTMLElement | null): boolean {
+  const focused = document.activeElement;
+  const active =
+    focused === null || focused === document.body ? getSelection()?.anchorNode : focused;
+  return element !== null && active != null && element.contains(active);
+}
+
+function Code({ code, lang }: Readonly<{ code: string; lang: "json" | "rust-debug" }>) {
+  const html = useMemo(() => highlight(code, lang), [code, lang]);
   return <div className="code p-4 w-max" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
