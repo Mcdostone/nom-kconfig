@@ -1,3 +1,59 @@
+## What's Changed in 0.14.0
+* release 0.14.0 by @Mcdostone in [#191](https://github.com/Mcdostone/nom-kconfig/pull/191)
+* chore: ignore the .claude directory by @Mcdostone
+* chore: update shiki and rustix by @Mcdostone
+* ci: let Dependabot update the playground dependencies by @Mcdostone
+* refactor: bind the playground parser with wasm-bindgen by @Mcdostone
+* feat: show the Rust debug output in the playground by @Mcdostone
+* feat: make glob-wildcard independent from named-choice by @Mcdostone
+* feat: add Open Graph tags to the playground by @Mcdostone
+* fix: address the SonarCloud findings on the redesigned playground by @Mcdostone
+* feat: redesign the playground by @Mcdostone
+* ci: address the SonarCloud findings on the workflows by @Mcdostone
+* fix: address the SonarCloud findings on the playground by @Mcdostone
+* ci: build the playground on every push by @Mcdostone
+* refactor: use Parser in the playground by @Mcdostone
+* feat: add a web playground by @Mcdostone
+* refactor: reuse the shared parsing function in download_and_parse by @Mcdostone
+* ci: use the self-repository syntax for reusable workflows by @Mcdostone
+* feat!: add a Parser struct by @Mcdostone
+* test: copy the scenario next to the generated files by @Mcdostone
+* test: compare scenarios with the reference Kconfig parsers by @Mcdostone
+* refactor: split long expressions when expanding lines by @Mcdostone
+* test: compare the whole message of external function errors by @Mcdostone
+* fix: keep the message of functions failing in expanded text by @Mcdostone
+* fix: accept function calls as range bounds by @Mcdostone
+* feat: replace external function calls with rust functions by @Mcdostone
+* chore: do not look for typos in the linux kernel by @Mcdostone
+* refactor: remove unreachable branches when parsing symbols by @Mcdostone
+* test: cover the raw value of variable assignments by @Mcdostone
+* test: benchmark the parser against Linux 7.4 by @Mcdostone
+* test: cover errors, file variables and relative sources by @Mcdostone
+* test: cover the parsing and display of double-quoted macros by @Mcdostone
+* test: cover function parameters, macro comparisons and malformed strings by @Mcdostone
+* fix: remove extra parenthesis when displaying a double-quoted macro by @Mcdostone
+* refactor: restrict menu attributes to the ones allowed in a menu by @Mcdostone
+* test: cover the display of depends on, range, tristate and kconfiglib types by @Mcdostone
+* ci: replace third-party Rust actions with rustup and cargo by @Mcdostone
+* ci: move min publish age to the cargo config by @Mcdostone
+* ci: bump plumber to v0.7.38 by @Mcdostone
+* ci: rely only on CodSpeed for benchmarks by @Mcdostone
+* ci: update GA by @Mcdostone
+* fix: allow comments and strings to spread on multiple lines by @Mcdostone
+* test: trying proptest and fuzzing by @Mcdostone
+* build(deps): bump houseabsolute/actions-rust-cross by @dependabot[bot]
+* build(deps): bump zizmorcore/zizmor-action from 0.5.6 to 0.6.2 by @dependabot[bot]
+* build(deps): bump actions/checkout from 7.0.0 to 7.0.1 by @dependabot[bot]
+* build(deps): bump obi1kenobi/cargo-semver-checks-action from 2.8 to 2.9 by @dependabot[bot]
+* build(deps): bump taiki-e/install-action from 2.85.1 to 2.86.7 by @dependabot[bot]
+* chore: update dependencies by @Mcdostone
+* ci: add cooldown of 7 days on `cargo update` by @Mcdostone
+* ci: detect parsing regressions with CodSpeed by @Mcdostone in [#201](https://github.com/Mcdostone/nom-kconfig/pull/201)
+* ci: detect parsing regressions with CodSpeed by @Mcdostone
+* Changelog for v0.13.0 by @github-actions[bot] in [#190](https://github.com/Mcdostone/nom-kconfig/pull/190)
+
+**Full Changelog**: https://github.com/Mcdostone/nom-kconfig/compare/v0.13.0...v0.14.0
+
 ## What's Changed in 0.13.0
 * release 0.13.0 by @Mcdostone in [#171](https://github.com/Mcdostone/nom-kconfig/pull/171)
 * build: update dependencies by @Mcdostone
