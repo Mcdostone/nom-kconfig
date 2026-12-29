@@ -1,12 +1,14 @@
 use super::expression::{parse_if_attribute, Expression};
-use crate::{util::ws, KconfigInput};
+use crate::{
+    util::{ws, wsi},
+    KconfigInput,
+};
 use nom::{
     branch::alt,
-    bytes::complete::{tag, take_until},
-    character::complete::{alphanumeric1, char, line_ending, multispace1, not_line_ending, one_of},
-    combinator::{eof, map, recognize, verify},
-    multi::many1,
-    sequence::{delimited, terminated},
+    bytes::complete::{escaped, is_not, tag, take_until, take_while1},
+    character::complete::{anychar, char},
+    combinator::{map, opt, recognize},
+    sequence::delimited,
     IResult, Parser,
 };
 #[cfg(feature = "deserialize")]
@@ -57,29 +59,21 @@ pub fn parse_prompt(input: KconfigInput) -> IResult<KconfigInput, Prompt> {
 /// ```
 /// use nom_kconfig::{assert_parsing_eq, attribute::parse_prompt_value};
 ///
-/// assert_parsing_eq!(parse_prompt_value, "scripts/Kconfig.include", Ok(("", "scripts/Kconfig.include".to_string())))
+/// assert_parsing_eq!(parse_prompt_value, r#""scripts/Kconfig.include""#, Ok(("", "scripts/Kconfig.include".to_string())))
 /// ```
 pub fn parse_prompt_value(input: KconfigInput) -> IResult<KconfigInput, String> {
     map(
         alt((
             delimited(
                 ws(char('"')),
-                recognize(many1(alt((
-                    alphanumeric1,
-                    multispace1,
-                    tag("\\\""),
-                    // TODO
-                    //recognize(anychar),
-                    recognize(one_of("\\&#*|!É{}^<>%[]()+'=,:;μ-?._$/")),
-                )))),
+                recognize(opt(escaped(is_not(r#"\""#), '\\', anychar))),
                 char('"'),
             ),
             delimited(ws(char('\'')), take_until("'"), char('\'')),
-            // TODO linux v-3.2, in file /arch/arm/plat-tcc/Kconfig
-            verify(
-                terminated(not_line_ending, alt((line_ending, eof))),
-                |d: &KconfigInput| !d.trim().is_empty(),
-            ),
+            // Old kernels accept a single word without quotes, see linux v3.2, in file /arch/arm/plat-tcc/Kconfig
+            wsi(take_while1(|c: char| {
+                c.is_ascii_alphanumeric() || c == '_' || c == '-'
+            })),
         )),
         |d: KconfigInput| d.fragment().to_owned().trim().to_string(),
     )
