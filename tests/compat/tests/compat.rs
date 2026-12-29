@@ -46,6 +46,7 @@ const EXPECTED_FAILURES: &[(&str, &[&str])] = &[
     ("ext-modules", &["uboot", "zephyr"]),
     ("ext-option-env", ALL),
     ("ext-option-modules", &["linux", "coreboot"]),
+    ("ext-prompt-unquoted", &["linux", "coreboot", "zephyr"]),
     ("ext-source-glob", &["linux", "uboot"]),
     ("ext-source-glob-no-match", &["linux", "uboot", "zephyr"]),
     ("ext-source-in-choice", &["linux"]),

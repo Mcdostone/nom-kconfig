@@ -1,0 +1,20 @@
+# Old Linux kernels accept a prompt without quotes when it is a single word: `bool TCC8000`.
+# https://cos.googlesource.com/third_party/kernel/+/refs/tags/v3.0-rc6/arch/arm/plat-tcc/Kconfig
+if ARCH_TCC_926
+
+menu "Telechips ARM926-based CPUs"
+
+choice
+	prompt "Telechips CPU type:"
+	default ARCH_TCC8K
+
+config ARCH_TCC8K
+	bool TCC8000
+	select USB_ARCH_HAS_OHCI
+	help
+	  Support for Telechips TCC8000 systems
+
+endchoice
+
+endmenu
+endif
