@@ -5,7 +5,8 @@ import { Editor } from "./Editor";
 import { DEFAULT_VARIANT, type Variant } from "./features";
 import { Output } from "./Output";
 import { type Result, parse } from "./parser";
-import { type Snippet, decode, encode } from "./share";
+import { type Snippet, type Variable, decode, encode } from "./share";
+import { DEFAULT_VIEW, type View } from "./views";
 
 const EXAMPLE = {
   source: `mainmenu "Example for $(SRCARCH)"
@@ -32,12 +33,14 @@ endmenu
 `,
   variables: [{ name: "SRCARCH", value: "riscv" }],
   variant: DEFAULT_VARIANT,
+  view: DEFAULT_VIEW,
 };
 
 export function App() {
   const [source, setSource] = useState("");
   const [variables, setVariables] = useState<Row[]>([]);
   const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
+  const [view, setView] = useState<View>(DEFAULT_VIEW);
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [result, setResult] = useState<Result>();
@@ -58,6 +61,7 @@ export function App() {
       setSource(snippet.source);
       setVariables(snippet.variables.map(toRow));
       setVariant(snippet.variant);
+      setView(snippet.view);
       setNotice(notice);
       setLoaded(true);
     }
@@ -74,19 +78,12 @@ export function App() {
     }
     let outdated = false;
     const timer = setTimeout(async () => {
-      const defined = variables
-        .filter(({ name }) => name !== "")
-        .map(({ name, value }) => ({ name, value }));
-      const [hash, result] = await Promise.all([
-        encode({ source, variables: defined, variant, version: __PARSER_VERSION__ }),
-        parse(
-          source,
-          Object.fromEntries(defined.map(({ name, value }) => [name, value])),
-          variant,
-        ),
-      ]);
+      const result = await parse(
+        source,
+        Object.fromEntries(defined(variables).map(({ name, value }) => [name, value])),
+        variant,
+      );
       if (!outdated) {
-        history.replaceState(null, "", hash);
         setResult(result);
       }
     }, 150);
@@ -95,6 +92,30 @@ export function App() {
       clearTimeout(timer);
     };
   }, [source, variables, variant, loaded]);
+
+  // Apart from the parsing, so that changing the view does not parse again.
+  useEffect(() => {
+    if (!loaded) {
+      return;
+    }
+    let outdated = false;
+    const timer = setTimeout(async () => {
+      const hash = await encode({
+        source,
+        variables: defined(variables),
+        variant,
+        view,
+        version: __PARSER_VERSION__,
+      });
+      if (!outdated) {
+        history.replaceState(null, "", hash);
+      }
+    }, 150);
+    return () => {
+      outdated = true;
+      clearTimeout(timer);
+    };
+  }, [source, variables, variant, view, loaded]);
 
   async function copyLink() {
     try {
@@ -197,12 +218,17 @@ export function App() {
           </Panel>
           <Handle vertical={narrow} />
           <Panel id="output" defaultSize="50" minSize="20">
-            <Output result={result} />
+            <Output result={result} view={view} onView={setView} />
           </Panel>
         </Group>
       </main>
     </div>
   );
+}
+
+/** The rows without a name are being written, they are left out. */
+function defined(variables: Row[]): Variable[] {
+  return variables.filter(({ name }) => name !== "").map(({ name, value }) => ({ name, value }));
 }
 
 /** Between two panels. Resizes them with the pointer or the arrow keys. */

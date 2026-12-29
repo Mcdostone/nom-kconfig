@@ -11,6 +11,7 @@
 [![codecov](https://codecov.io/gh/Mcdostone/nom-kconfig/branch/main/graph/badge.svg?token=QF0CRBCO2C)](https://codecov.io/gh/Mcdostone/nom-kconfig)
 [![Minimum supported rust version: 1.65.0 or plus](https://img.shields.io/badge/MSRV-1.65.0+-lightgray.svg?logo=rust)](https://github.com/rust-bakery/nom#rust-version-requirements-msrv)
 [![crates.io Version](https://img.shields.io/crates/v/nom-kconfig.svg?logo=crate)](https://crates.io/crates/nom-kconfig)
+[![Playground](https://img.shields.io/badge/Playground-try%20it-black.svg?logo=webassembly&logoColor=white)](https://mcdostone.github.io/nom-kconfig/)
 
 
 
@@ -66,29 +67,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
-
-## External functions
-
-Some projects like Zephyr call python functions from their Kconfig files. With the `external-functions` feature, you can provide the equivalent functions in rust. Calls are replaced by their results before being parsed:
-
-```rust
-use nom_kconfig::Parser;
-
-fn normalize_upper(args: &[String]) -> Result<String, String> {
-    let [value] = args else {
-        return Err(format!("expected 1 argument, got {}", args.len()));
-    };
-    Ok(value
-        .replace(|c: char| !c.is_ascii_alphanumeric(), "_")
-        .to_uppercase())
-}
-
-let kconfig = Parser::new(root_dir)
-    .function("normalize_upper", normalize_upper)
-    .parse_file("Kconfig")?;
-```
-
-Calls to functions you don't provide are left untouched.
 
 ## Resources
  - https://www.kernel.org/doc/html/next/kbuild/kconfig-language.html

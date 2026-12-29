@@ -1,10 +1,12 @@
 import { LEGACY_VARIANT, type Variant, isVariant } from "./features";
+import { DEFAULT_VIEW, type View, isView } from "./views";
 
 export type Variable = { name: string; value: string };
 export type Snippet = {
   source: string;
   variables: Variable[];
   variant: Variant;
+  view: View;
   version: string;
 };
 
@@ -33,7 +35,7 @@ export async function decode(hash: string): Promise<Snippet | null> {
   const binary = atob(hash.slice(PREFIX.length).replaceAll("-", "+").replaceAll("_", "/"));
   const compressed = Uint8Array.from(binary, (char) => char.codePointAt(0)!);
   const json = await pipe(compressed, new DecompressionStream("deflate-raw"));
-  const { source, variables, variant, version } = JSON.parse(new TextDecoder().decode(json));
+  const { source, variables, variant, view, version } = JSON.parse(new TextDecoder().decode(json));
   if (typeof source !== "string" || !Array.isArray(variables)) {
     throw new TypeError("unexpected content");
   }
@@ -41,6 +43,7 @@ export async function decode(hash: string): Promise<Snippet | null> {
     source,
     variables: variables.map((v) => ({ name: String(v?.name ?? ""), value: String(v?.value ?? "") })),
     variant: isVariant(variant) ? variant : LEGACY_VARIANT,
+    view: isView(view) ? view : DEFAULT_VIEW,
     version: String(version),
   };
 }

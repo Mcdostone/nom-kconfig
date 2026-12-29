@@ -2,21 +2,16 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { highlight } from "./highlight";
 import type { ParsingError, Result } from "./parser";
 import { type Json, Tree, parseAst, sourcedFiles } from "./Tree";
+import { VIEWS, type View } from "./views";
 
 // React Flow is only downloaded when the graph is opened.
 const Graph = lazy(() => import("./Graph"));
 
-const VIEWS = [
-  { id: "tree", label: "Tree", icon: "i-ph-tree-view" },
-  { id: "graph", label: "Graph", icon: "i-ph-graph" },
-  { id: "json", label: "JSON", icon: "i-ph-brackets-curly" },
-  { id: "debug", label: "Debug", icon: "i-custom-crab" },
-] as const;
-
-type View = (typeof VIEWS)[number]["id"];
-
-export function Output({ result }: Readonly<{ result?: Result }>) {
-  const [view, setView] = useState<View>("tree");
+export function Output({
+  result,
+  view,
+  onView,
+}: Readonly<{ result?: Result; view: View; onView: (view: View) => void }>) {
   // The key resets what was opened or closed by hand.
   const [tree, setTree] = useState({ key: 0, openDepth: 5 });
   const json = result?.type === "ast" ? result.json : undefined;
@@ -60,7 +55,7 @@ export function Output({ result }: Readonly<{ result?: Result }>) {
                 name="view"
                 className="sr-only"
                 checked={view === id}
-                onChange={() => setView(id)}
+                onChange={() => onView(id)}
               />
               <span className={`lt-sm:hidden ${icon}`} />
               {label}
