@@ -1,11 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
-import { Configuration } from "./Configuration";
+import { Configuration, type Row, toRow } from "./Configuration";
 import { Editor } from "./Editor";
 import { DEFAULT_VARIANT, type Variant } from "./features";
 import { Output } from "./Output";
 import { type Result, parse } from "./parser";
-import { type Snippet, type Variable, decode, encode } from "./share";
+import { type Snippet, decode, encode } from "./share";
 
 const EXAMPLE = {
   source: `mainmenu "Example for $(SRCARCH)"
@@ -36,7 +36,7 @@ endmenu
 
 export function App() {
   const [source, setSource] = useState("");
-  const [variables, setVariables] = useState<Variable[]>([]);
+  const [variables, setVariables] = useState<Row[]>([]);
   const [variant, setVariant] = useState<Variant>(DEFAULT_VARIANT);
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -56,7 +56,7 @@ export function App() {
         notice = "This link is broken or incomplete, here is an example instead.";
       }
       setSource(snippet.source);
-      setVariables(snippet.variables);
+      setVariables(snippet.variables.map(toRow));
       setVariant(snippet.variant);
       setNotice(notice);
       setLoaded(true);
@@ -74,7 +74,9 @@ export function App() {
     }
     let outdated = false;
     const timer = setTimeout(async () => {
-      const defined = variables.filter(({ name }) => name !== "");
+      const defined = variables
+        .filter(({ name }) => name !== "")
+        .map(({ name, value }) => ({ name, value }));
       const [hash, result] = await Promise.all([
         encode({ source, variables: defined, variant, version: __PARSER_VERSION__ }),
         parse(
@@ -142,7 +144,7 @@ export function App() {
         </button>
       </header>
       {notice && (
-        <p className="notice b b-number/30 rounded-xl items-center" role="status">
+        <output className="notice b b-number/30 rounded-xl items-center">
           <span className="flex-1">{notice}</span>
           <button
             type="button"
@@ -152,7 +154,7 @@ export function App() {
           >
             <span className="i-ph-x" />
           </button>
-        </p>
+        </output>
       )}
       <main className="h-[170dvh] md:(h-auto flex-1 min-h-0)">
         <Group
@@ -171,7 +173,7 @@ export function App() {
                 <section className="frame" aria-label="Input">
                   <h2 className="frame-header">
                     <span className="i-ph-file-code" />
-                    Input
+                    <span>Input</span>
                   </h2>
                   <div className="sheet overflow-hidden">
                     <Editor
@@ -204,7 +206,7 @@ export function App() {
 }
 
 /** Between two panels. Resizes them with the pointer or the arrow keys. */
-function Handle({ vertical = false }: { vertical?: boolean }) {
+function Handle({ vertical = false }: Readonly<{ vertical?: boolean }>) {
   return (
     <Separator
       aria-label="Resize the panels"
