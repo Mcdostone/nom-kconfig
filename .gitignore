@@ -16,5 +16,5 @@ linux-*
 linux-6.18.4
 AGENTS.md
 !.github/plumber.yaml
-
+.claude
 tests/properties.proptest-regressions
