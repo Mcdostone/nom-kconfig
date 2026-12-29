@@ -7,6 +7,20 @@ updates:
     cooldown:
       default-days: 7
 
+  - package-ecosystem: "cargo"
+    directory: "/playground/wasm"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: "npm"
+    directory: "/playground/web"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
