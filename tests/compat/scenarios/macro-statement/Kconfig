@@ -1,0 +1,5 @@
+# A line which only contains a variable that is not empty.
+
+name = FOO
+
+$(name)

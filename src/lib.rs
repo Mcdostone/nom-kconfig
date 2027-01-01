@@ -30,6 +30,7 @@ pub mod string;
 pub mod symbol;
 pub mod tristate;
 pub mod util;
+mod word;
 
 pub use self::attribute::Attribute;
 pub use self::entry::Entry;
@@ -63,6 +64,8 @@ pub mod symbol_test;
 pub mod tristate_test;
 #[cfg(test)]
 pub mod util_test;
+#[cfg(test)]
+mod word_test;
 
 #[macro_export]
 macro_rules! assert_parsing_eq {

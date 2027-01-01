@@ -235,6 +235,29 @@ fn test_parse_function_call_instruction() {
 }
 
 #[test]
+fn test_parse_function_call_variable_between_literals() {
+    assert_parsing_eq!(
+        parse_function_call,
+        "$(as-instr64,wrussq %rax$(comma)(%rbx))",
+        Ok((
+            "",
+            FunctionCall {
+                name: "as-instr64".to_string(),
+                parameters: vec![Parameter {
+                    tokens: vec![
+                        ExpressionToken::Literal("wrussq".to_string()),
+                        ExpressionToken::Space,
+                        ExpressionToken::Literal("%rax".to_string()),
+                        ExpressionToken::Variable("comma".to_string()),
+                        ExpressionToken::Literal("(%rbx)".to_string()),
+                    ]
+                }]
+            }
+        ))
+    )
+}
+
+#[test]
 fn test_parse_function_call_env_variable() {
     assert_parsing_eq!(
         parse_function_call,

@@ -26,12 +26,11 @@ const C_PARSER_FOOTER: &str = "#\n# configuration written to .config\n#";
 /// next to the Kconfig.
 const RUN_SCRIPT: &str =
     r#"cp -r /scenario /tmp/scenario && cd /tmp/scenario && timeout 10 "$@" Kconfig 2>&1"#;
-/// Added to [RUN_SCRIPT] to copy the workspace (the scenario and the generated files), even when the
+/// Separates the messages of the parser from the generated `.config`.
+const CONFIG_HEADER: &str = "--- .config ---";
+/// Added to the script to copy the workspace (the scenario and the generated files), even when the
 /// scenario is rejected.
-const EXPORT_SCRIPT: &str = r#"
-code=$?
-cp -r . /output || exit 2
-exit $code"#;
+const EXPORT_SCRIPT: &str = "; cp -r . /output || exit 2";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
@@ -57,7 +56,10 @@ impl fmt::Display for Verdict {
 #[derive(Debug)]
 pub struct Observation {
     pub verdict: Verdict,
+    /// Messages of the parser.
     pub output: String,
+    /// Content of the generated `.config`, if any.
+    pub config: Option<String>,
 }
 
 fn scenarios_dir() -> PathBuf {
@@ -105,7 +107,7 @@ pub fn image_exists() -> Result<bool, Box<dyn Error>> {
     Ok(status.success())
 }
 
-/// The docker command which runs a parser on a scenario.
+/// The docker command which runs a parser on a scenario, then prints the generated `.config`.
 /// The scenario and the generated files are copied to `output`, the absolute path of an existing directory.
 pub fn docker_command(scenario: &str, tool: Tool, output: Option<&Path>) -> Command {
     let mut docker = Command::new("docker");
@@ -115,13 +117,16 @@ pub fn docker_command(scenario: &str, tool: Tool, output: Option<&Path>) -> Comm
             "{}:/scenario:ro",
             scenarios_dir().join(scenario).display()
         ));
-    let mut script = RUN_SCRIPT.to_string();
+    let mut script = format!(
+        "{RUN_SCRIPT}; code=$?; if [ -f .config ]; then echo \"{CONFIG_HEADER}\"; cat .config; fi"
+    );
     if let Some(output) = output {
         docker
             .arg("--volume")
             .arg(format!("{}:/output", output.display()));
         script.push_str(EXPORT_SCRIPT);
     }
+    script.push_str("; exit $code");
     docker
         .args([IMAGE, "sh", "-c", &script, "sh"])
         .args(tool.command);
@@ -145,7 +150,11 @@ pub fn observe(
         result = docker.output()?;
     }
 
-    let output = String::from_utf8_lossy(&result.stdout);
+    let stdout = String::from_utf8_lossy(&result.stdout);
+    let (output, config) = match stdout.split_once(&format!("{CONFIG_HEADER}\n")) {
+        Some((output, config)) => (output, Some(config.trim_end().to_string())),
+        None => (stdout.as_ref(), None),
+    };
     let output = output.trim();
     let output = output
         .strip_suffix(C_PARSER_FOOTER)
@@ -165,5 +174,6 @@ pub fn observe(
     Ok(Observation {
         verdict,
         output: output.to_string(),
+        config,
     })
 }

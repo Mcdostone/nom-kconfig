@@ -10,9 +10,6 @@ use serde::Serialize;
 #[cfg(feature = "kconfiglib")]
 use crate::entry::configdefault::{parse_configdefault, ConfigDefault};
 
-#[cfg(not(feature = "external-functions"))]
-use crate::attribute::function::parse_function_call;
-#[cfg(feature = "external-functions")]
 use crate::expand::parse_function_call_entry;
 use crate::{
     attribute::function::FunctionCall,
@@ -99,10 +96,7 @@ pub fn parse_entry(input: KconfigInput) -> IResult<KconfigInput, Entry> {
         #[cfg(feature = "kconfiglib")]
         map(ws(parse_orsource), Entry::OrSource),
         map(ws(parse_variable_assignment), Entry::VariableAssignment),
-        #[cfg(feature = "external-functions")]
         parse_function_call_entry,
-        #[cfg(not(feature = "external-functions"))]
-        map(ws(parse_function_call), Entry::FunctionCall),
     ))
     .parse(input)
 }

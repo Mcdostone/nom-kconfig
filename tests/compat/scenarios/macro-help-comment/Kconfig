@@ -1,0 +1,7 @@
+# Macros are not expanded in comments and help texts: error-if would stop the parsing.
+# $(error-if,y,expanded in a comment)
+
+config A
+	bool "A"
+	help
+	  $(error-if,y,expanded in a help text)

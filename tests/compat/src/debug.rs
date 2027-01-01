@@ -109,6 +109,9 @@ fn show(scenario: &str, tool: Tool, output: Option<&Path>) -> Result<(), Box<dyn
     if !observation.output.is_empty() {
         println!("{}", observation.output);
     }
+    if let Some(config) = observation.config {
+        println!("{}\n{config}", style("Generated .config:").dim());
+    }
     if let Some(output) = output {
         show_copied_files(output)?;
     }

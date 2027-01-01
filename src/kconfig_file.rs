@@ -103,7 +103,6 @@ impl KconfigFile {
     }
 
     /// Value of a variable, local variables first.
-    #[cfg(feature = "external-functions")]
     pub(crate) fn var(&self, name: &str) -> Option<&str> {
         self.local_vars
             .get(name)
@@ -134,7 +133,7 @@ impl KconfigFile {
     }
 
     pub fn read_to_string(&self) -> io::Result<String> {
-        fs::read_to_string(self.full_path()).map(|content| self.preprocess_content(content))
+        fs::read_to_string(self.full_path())
     }
 
     pub fn set_global_vars<S: AsRef<str>>(&mut self, vars: &[(S, S)]) {
@@ -158,25 +157,5 @@ impl KconfigFile {
         let mut new_map = (*self.local_vars).clone();
         new_map.extend(new_vars);
         self.local_vars = Rc::new(new_map);
-    }
-
-    pub fn preprocess_content(&self, content: String) -> String {
-        #[allow(unused_mut)]
-        let mut variables = self.vars();
-        // With external functions, local variables are expanded line by line because their values can change in the file.
-        #[cfg(feature = "external-functions")]
-        if !self.external_functions.is_empty() {
-            variables.retain(|name, _| !self.local_vars.contains_key(name));
-        }
-        if variables.is_empty() {
-            return content;
-        }
-        let mut file_copy = content.clone();
-        for (var_name, var_value) in variables {
-            file_copy = file_copy.replace(&format!("$({var_name})"), &var_value);
-            file_copy = file_copy.replace(&format!("${{{var_name}}}"), &var_value);
-        }
-
-        file_copy
     }
 }
