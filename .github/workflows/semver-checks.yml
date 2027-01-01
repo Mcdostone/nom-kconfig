@@ -107,6 +107,8 @@ jobs:
           RUST_CHANNEL: ${{ env.RUST_CHANNEL }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # ratchet:Swatinem/rust-cache@v2
       - uses: obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239
+        env:
+          CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE: allow
       - name: Show release type
         id: semver
         run: |
@@ -114,7 +116,6 @@ jobs:
         env:
           VERSION: ${{ needs.setup.outputs.currentVersion }}
           NEXT_VERSION: ${{ needs.setup.outputs.nextVersion }}
-
       - name: Prepare report.md
         run: |
           {
