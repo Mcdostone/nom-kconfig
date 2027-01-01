@@ -83,8 +83,8 @@ endchoice
 fn test_parse_kconfig_bool() {
     let input = r#"
 config 64BIT
-	bool "64-bit kernel" if "$(SUBARCH)" = "x86"
-	default "$(SUBARCH)" != "i386"
+	bool "64-bit kernel" if "$(SRCARCH)" = "x86"
+	default "$(SRCARCH)" != "i386"
 "#;
     assert_parsing_eq!(
         parse_kconfig,
@@ -101,7 +101,7 @@ config 64BIT
                             r#if: Some(Expression::Term(AndExpression::Term(Term::Atom(
                                 Atom::Compare(CompareExpression {
                                     left: CompareOperand::Macro(Macro::DoubleQuoted(Box::new(
-                                        Macro::Variable("SUBARCH".to_string())
+                                        Macro::Variable("SRCARCH".to_string())
                                     ))),
                                     operator: CompareOperator::Equal,
                                     right: CompareOperand::Symbol(Symbol::Constant(
@@ -114,7 +114,7 @@ config 64BIT
                             expression: Expression::Term(AndExpression::Term(Term::Atom(
                                 Atom::Compare(CompareExpression {
                                     left: CompareOperand::Macro(Macro::DoubleQuoted(Box::new(
-                                        Macro::Variable("SUBARCH".to_string())
+                                        Macro::Variable("SRCARCH".to_string())
                                     ))),
                                     operator: CompareOperator::NotEqual,
                                     right: CompareOperand::Symbol(Symbol::Constant(

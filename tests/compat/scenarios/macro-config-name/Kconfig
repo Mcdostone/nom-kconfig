@@ -1,0 +1,7 @@
+# A variable in the name of a config, like the logging templates of Zephyr.
+
+module = MY_DRIVER
+
+config $(module)_LOG_LEVEL_DBG
+	bool "Debug"
+	default y

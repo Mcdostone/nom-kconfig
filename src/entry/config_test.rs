@@ -7,7 +7,7 @@ use crate::{
     },
     entry::{parse_config, Config},
     symbol::{ConstantSymbol, Symbol},
-    Attribute,
+    Attribute, KconfigFile, KconfigInput,
 };
 
 #[test]
@@ -194,4 +194,45 @@ fn test_parse_config_name_with_hyphen() {
             }
         ))
     )
+}
+
+#[test]
+fn test_parse_config_name_with_macro() {
+    let parse = |input| {
+        let mut file = KconfigFile::default();
+        file.set_global_vars(&[("hello", "TFLITE-MICRO")]);
+        let (rest, config) = parse_config(KconfigInput::new_extra(input, file)).unwrap();
+        assert_eq!(*rest.fragment(), "");
+        config
+    };
+    let config = |symbol: &str, prompt: Option<&str>| Config {
+        symbol: symbol.to_string(),
+        attributes: vec![Attribute::Type(ConfigType {
+            r#type: Type::Bool(prompt.map(str::to_string)),
+            r#if: None,
+        })],
+    };
+
+    assert_eq!(
+        parse("config $(hello)\n\tbool"),
+        config("TFLITE-MICRO", None)
+    );
+    assert_eq!(
+        parse("config ZEPHYR_$(hello)_MODULE # comment\n\tbool"),
+        config("ZEPHYR_TFLITE-MICRO_MODULE", None)
+    );
+    // Only the name is expanded, not the rest of the line.
+    assert_eq!(
+        parse("config $(hello) bool \"prompt\""),
+        config("TFLITE-MICRO", Some("prompt"))
+    );
+    // The spaces inside a macro don't end the word.
+    assert_eq!(
+        parse("config $(undefined, a b)_$(hello)\n\tbool"),
+        config("$(undefined, a b)_TFLITE-MICRO", None)
+    );
+    assert_eq!(
+        parse("config $(hello)\\\n_MODULE\n\tbool"),
+        config("TFLITE-MICRO_MODULE", None)
+    );
 }

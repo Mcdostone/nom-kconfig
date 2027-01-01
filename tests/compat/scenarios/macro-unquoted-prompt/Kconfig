@@ -1,0 +1,6 @@
+# A variable used as a prompt, without quotes.
+
+text = Debug
+
+config A
+	bool $(text)

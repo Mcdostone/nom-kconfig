@@ -1,9 +1,8 @@
 use nom::{
     branch::alt,
     bytes::complete::tag,
-    character::complete::{alphanumeric1, one_of},
-    combinator::{map, recognize},
-    multi::{many0, many1},
+    combinator::map,
+    multi::many0,
     sequence::{pair, preceded},
     IResult, Parser,
 };
@@ -14,8 +13,8 @@ use serde::Serialize;
 
 use crate::{
     attribute::{parse_attribute, r#type::parse_type, Attribute},
-    expand::expand_line,
     util::ws,
+    word::parse_word,
     KconfigInput,
 };
 
@@ -47,13 +46,7 @@ macro_rules! generic_config_parser {
 }
 
 pub(crate) fn parse_config_symbol(input: KconfigInput<'_>) -> IResult<KconfigInput<'_>, String> {
-    expand_line(input, |i| {
-        map(
-            recognize(ws(many1(alt((alphanumeric1, recognize(one_of("-_"))))))),
-            |d: KconfigInput| d.fragment().to_string(),
-        )
-        .parse(i)
-    })
+    parse_word(input)
 }
 
 pub fn parse_config(input: KconfigInput) -> IResult<KconfigInput, Config> {

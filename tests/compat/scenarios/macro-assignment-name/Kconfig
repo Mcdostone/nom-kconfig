@@ -1,0 +1,8 @@
+# A variable in the name of the assigned variable, and in the name of a reference.
+
+prefix = FOO
+$(prefix)_NAME = BAR
+
+config $($(prefix)_NAME)
+	bool "Bar"
+	default y

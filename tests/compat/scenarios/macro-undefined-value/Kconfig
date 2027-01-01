@@ -1,0 +1,5 @@
+# An undefined variable used as a value: nothing remains after the expansion.
+
+config A
+	bool "A"
+	default $(UNDEFINED)

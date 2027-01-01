@@ -1,0 +1,5 @@
+# A variable in the path of a sourced file.
+
+directory = drivers
+
+source "$(directory)/Kconfig"

@@ -18,14 +18,10 @@ use crate::{
         function::{parse_expression_token_variable_parameter, ExpressionToken},
         FunctionCall,
     },
+    expand::{expand_text, take_logical_line},
     string::parse_string,
     util::{parse_until_eol, ws},
     KconfigInput,
-};
-#[cfg(feature = "external-functions")]
-use crate::{
-    expand::{expand_text, take_logical_line},
-    util::ws_comment,
 };
 
 #[derive(Debug, PartialEq, Clone)]
@@ -109,43 +105,12 @@ pub fn parse_variable_identifier(input: KconfigInput) -> IResult<KconfigInput, V
     .parse(input)
 }
 
-pub fn parse_variable_assignment(input: KconfigInput) -> IResult<KconfigInput, VariableAssignment> {
-    #[cfg(feature = "external-functions")]
-    if !input.extra.external_functions.is_empty() {
-        return parse_expanded_variable_assignment(input);
-    }
-
-    let (mut remaining, assignment) = map(
-        (
-            ws(parse_variable_identifier),
-            ws(parse_assign),
-            ws(parse_value),
-        ),
-        |(l, o, r)| VariableAssignment {
-            identifier: l,
-            operator: o.to_string(),
-            right: r,
-        },
-    )
-    .parse(input)?;
-
-    // If the parsing is successful, we add the variable assignment to the local variables of the KconfigFile.
-    // variables can be used by the preprocessor.
-    remaining
-        .extra
-        .add_local_var(assignment.identifier.raw(), assignment.right.raw());
-    Ok((remaining, assignment))
-}
-
 /// `:=` expands the value immediately, whereas `=` keeps it as is until the variable is used.
 /// `+=` appends to an existing variable, or behaves like `=`.
-#[cfg(feature = "external-functions")]
-fn parse_expanded_variable_assignment(
-    input: KconfigInput,
-) -> IResult<KconfigInput, VariableAssignment> {
+pub fn parse_variable_assignment(input: KconfigInput) -> IResult<KconfigInput, VariableAssignment> {
     let (input, identifier) = ws(parse_variable_identifier).parse(input)?;
     let (input, operator) = ws(parse_assign).parse(input)?;
-    let (input, _) = ws_comment(input)?;
+    // The value is on the same line, and it can be empty.
     let (mut remaining, line) = take_logical_line(&input);
 
     let name = identifier.raw();

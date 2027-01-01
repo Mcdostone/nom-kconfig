@@ -42,7 +42,7 @@ name = "my_benchmark"
 harness = false
 
 [features]
-default = ["display", "hash", "serialize", "deserialize", "kconfiglib"]
+default = ["display", "hash", "serialize", "deserialize", "kconfiglib", "external-functions"]
 glob-wildcard = ["dep:glob"]
 kconfiglib = ["glob-wildcard", "named-choice"]
 named-choice = []
