@@ -1,0 +1,19 @@
+# Variables used as symbols and values in the attributes of a config.
+
+dependency = A
+value = y
+
+config A
+	def_bool y
+
+config B
+	bool
+
+if $(dependency)
+
+config C
+	bool "C"
+	default $(value) if $(dependency)
+	depends on $(dependency) && !B
+
+endif

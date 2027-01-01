@@ -12,24 +12,6 @@ fn file_with_vars(global_vars: &[(&str, &str)], local_vars: &[(&str, &str)]) -> 
 }
 
 #[test]
-fn test_preprocess_content_replaces_variables() {
-    let file = file_with_vars(&[("SRCARCH", "x86")], &[("BOARD", "qemu")]);
-    assert_eq!(
-        file.preprocess_content("arch/$(SRCARCH)/${BOARD}/$(UNKNOWN)".to_string()),
-        "arch/x86/qemu/$(UNKNOWN)"
-    );
-}
-
-#[test]
-fn test_preprocess_content_without_variables() {
-    let file = file_with_vars(&[], &[]);
-    assert_eq!(
-        file.preprocess_content("arch/$(SRCARCH)".to_string()),
-        "arch/$(SRCARCH)"
-    );
-}
-
-#[test]
 fn test_local_variables_override_global_ones() {
     let file = file_with_vars(&[("ARCH", "x86")], &[("ARCH", "arm")]);
     assert_eq!(file.vars()["ARCH"], "arm");

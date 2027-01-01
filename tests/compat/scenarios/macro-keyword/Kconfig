@@ -1,0 +1,6 @@
+# A variable cannot provide a keyword, here the type of a config.
+
+type = bool
+
+config A
+	$(type) "A"

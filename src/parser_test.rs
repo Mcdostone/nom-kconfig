@@ -52,6 +52,56 @@ fn test_parse_str_with_invalid_content() {
 }
 
 #[test]
+fn test_macro_with_expanded_comma() {
+    use crate::{
+        attribute::{
+            r#macro::Macro,
+            r#type::{ConfigType, Type},
+            AndExpression, Atom, Expression, ExpressionToken, FunctionCall, Parameter, Term,
+        },
+        entry::Config,
+        Attribute,
+    };
+
+    let kconfig = parser()
+        .var("comma", ",")
+        .parse_str(
+            r#"config AS_WRUSS
+	def_bool $(as-instr64,wrussq %rax$(comma)(%rbx))
+"#,
+        )
+        .unwrap();
+
+    // Both operands belong to a single assembler instruction.
+    let call = FunctionCall {
+        name: "as-instr64".to_string(),
+        parameters: vec![Parameter {
+            tokens: vec![
+                ExpressionToken::Literal("wrussq".to_string()),
+                ExpressionToken::Space,
+                ExpressionToken::Literal("%rax".to_string()),
+                ExpressionToken::Variable("comma".to_string()),
+                ExpressionToken::Literal("(%rbx)".to_string()),
+            ],
+        }],
+    };
+    let expression = Expression::Term(AndExpression::Term(Term::Atom(Atom::Macro(
+        Macro::FunctionCall(call),
+    ))));
+
+    assert_eq!(
+        kconfig.entries,
+        [Entry::Config(Config {
+            symbol: "AS_WRUSS".to_string(),
+            attributes: vec![Attribute::Type(ConfigType {
+                r#type: Type::DefBool(expression),
+                r#if: None,
+            })],
+        })]
+    );
+}
+
+#[test]
 fn test_parse_str_sources_files_from_the_root_directory() {
     let kconfig = parser()
         .var("NAME", "simple")
@@ -105,4 +155,68 @@ fn test_local_variables_are_not_kept_between_calls() {
     // Nothing defines LOCAL anymore: the macro is left as is, which is not a valid symbol.
     let second = parser.parse_str("config $(id,$(LOCAL))\n\tbool\n");
     assert!(!matches!(&second, Ok(kconfig) if symbols(kconfig) == ["FOO"]));
+}
+
+/// Both contents must give the same entries, once the variable assignments are removed.
+fn assert_expanded(content: &str, expected: &str) {
+    let parse = |content| {
+        let mut entries = parser().parse_str(content).unwrap().entries;
+        entries.retain(|entry| !matches!(entry, Entry::VariableAssignment(_)));
+        entries
+    };
+    assert_eq!(parse(content), parse(expected), "{content}");
+}
+
+#[test]
+fn test_variables_are_expanded_without_external_functions() {
+    for (content, expected) in [
+        (
+            "module = MY_DRIVER\nconfig $(module)_LOG\n\tbool \"Debug\"\n",
+            "config MY_DRIVER_LOG\n\tbool \"Debug\"\n",
+        ),
+        (
+            "m = A\nmenuconfig $(m)_X\n\tbool\n",
+            "menuconfig A_X\n\tbool\n",
+        ),
+        (
+            "name = Net\nconfig A\n\tbool \"Enable $(name)\"\n",
+            "config A\n\tbool \"Enable Net\"\n",
+        ),
+        (
+            "d = B\nconfig A\n\tbool\n\tdepends on $(d)\n",
+            "config A\n\tbool\n\tdepends on B\n",
+        ),
+        (
+            "suffix = simple\nsource \"Kconfig.$(suffix)\"\n",
+            "source \"Kconfig.simple\"\n",
+        ),
+        // the value depends on the position in the file
+        (
+            "m = A\nconfig $(m)_X\n\tbool\nm = B\nconfig $(m)_X\n\tbool\n",
+            "config A_X\n\tbool\nconfig B_X\n\tbool\n",
+        ),
+        // macros are not expanded in help texts
+        (
+            "n = X\nconfig A\n\tbool\n\thelp\n\t  text $(n)\n",
+            "config A\n\tbool\n\thelp\n\t  text $(n)\n",
+        ),
+        // Linux, scripts/Kconfig.include
+        (
+            "empty :=\nspace := $(empty) $(empty)\nconfig A\n\tbool \"[$(empty)][$(space)]\"\n",
+            "config A\n\tbool \"[][ ]\"\n",
+        ),
+    ] {
+        assert_expanded(content, expected);
+    }
+}
+
+#[test]
+fn test_undefined_variables_are_kept_in_names() {
+    for name in ["$(UNDEFINED)", "A_$(UNDEFINED)_B", "$($(UNDEFINED)_X)"] {
+        let kconfig = parser()
+            .parse_str(&format!("config {name}\n\tbool\n"))
+            .unwrap();
+        assert_eq!(symbols(&kconfig), [name]);
+    }
+    assert!(parser().parse_str("config $(UNCLOSED\n\tbool\n").is_err());
 }

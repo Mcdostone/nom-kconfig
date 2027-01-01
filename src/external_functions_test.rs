@@ -1,12 +1,16 @@
 use std::{collections::HashMap, path::PathBuf};
 
 use crate::{
-    attribute::{r#type::Type, Attribute, Expression},
-    entry::{Value, VariableAssignment},
+    attribute::{
+        r#macro::Macro,
+        r#type::{ConfigType, Type},
+        AndExpression, Atom, Attribute, Expression, ExpressionToken, FunctionCall, Parameter, Term,
+    },
+    entry::{Config, Value, VariableAssignment},
     error::{Error, ErrorKind},
-    expand::expand_line,
-    external_functions::{expand, ExternalFunctions},
-    parse_kconfig, Entry, Kconfig, KconfigFile, KconfigInput,
+    expand::{expand_line, expand_macros},
+    external_functions::ExternalFunctions,
+    parse_kconfig, Entry, Kconfig, KconfigFile, KconfigInput, Parser,
 };
 
 fn normalize_upper(args: &[String]) -> Result<String, String> {
@@ -170,6 +174,60 @@ fn test_arguments() {
     assert_eq!(show("$(show,É,$(normalize_upper,b))"), "É|B");
 }
 
+// https://github.com/Mcdostone/nom-kconfig/issues/219
+#[test]
+fn test_macro_with_expanded_comma() {
+    let kconfig = Parser::default()
+        .var("comma", ",")
+        .parse_str(
+            r#"config AS_WRUSS
+	def_bool $(as-instr64,wrussq %rax$(comma)(%rbx))
+"#,
+        )
+        .unwrap();
+
+    // Both operands belong to a single assembler instruction.
+    let call = FunctionCall {
+        name: "as-instr64".to_string(),
+        parameters: vec![Parameter {
+            tokens: vec![
+                ExpressionToken::Literal("wrussq".to_string()),
+                ExpressionToken::Space,
+                ExpressionToken::Literal("%rax".to_string()),
+                ExpressionToken::Variable("comma".to_string()),
+                ExpressionToken::Literal("(%rbx)".to_string()),
+            ],
+        }],
+    };
+    let expression = Expression::Term(AndExpression::Term(Term::Atom(Atom::Macro(
+        Macro::FunctionCall(call),
+    ))));
+
+    assert_eq!(
+        kconfig.entries,
+        [Entry::Config(Config {
+            symbol: "AS_WRUSS".to_string(),
+            attributes: vec![Attribute::Type(ConfigType {
+                r#type: Type::DefBool(expression),
+                r#if: None,
+            })],
+        })]
+    );
+}
+
+#[test]
+fn test_function_receives_an_expanded_comma_in_a_single_argument() {
+    let kconfig = Parser::default()
+        .var("comma", ",")
+        .function("as-instr64", |args| {
+            assert_eq!(args, ["wrussq %rax,(%rbx)"]);
+            Ok("y".to_string())
+        })
+        .parse_str("config AS_WRUSS\n\tdef_bool $(as-instr64,wrussq %rax$(comma)(%rbx))\n")
+        .unwrap();
+    assert_eq!(kconfig.entries, parse("config AS_WRUSS\n\tdef_bool y\n"));
+}
+
 #[test]
 fn test_simple_and_recursive_variables() {
     let variables = "X = old\nSIMPLE := $(normalize_upper,$(X))\nRECURSIVE = $(normalize_upper,$(X))\nX = new\n";
@@ -230,7 +288,10 @@ fn test_unknown_functions_are_left_untouched() {
         )),
         entries => panic!("unexpected entries {entries:?}"),
     }
-    assert!(try_parse("config BOARD_$(dt_compat_enabled,foo)\n\tbool\n").is_err());
+    assert_eq!(
+        symbols(&parse("config BOARD_$(dt_compat_enabled,foo)\n\tbool\n")),
+        ["BOARD_$(dt_compat_enabled,foo)"]
+    );
 }
 
 #[test]
@@ -341,7 +402,11 @@ fn test_expand_text() {
         (r"$(X) \", r"a \"),
         (r#""\" # $(X)" # $(X)"#, r#""\" # a" # $(X)"#),
     ] {
-        assert_eq!(expand(&file, text, true).as_deref(), Ok(expected), "{text}");
+        assert_eq!(
+            expand_macros(&file, text, true).as_deref(),
+            Ok(expected),
+            "{text}"
+        );
     }
 }
 

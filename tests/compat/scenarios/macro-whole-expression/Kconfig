@@ -1,0 +1,15 @@
+# A variable which contains a whole expression. The parsers read it as a single symbol named "A && B",
+# which is not defined: C is silently disabled.
+
+expression = A && B
+
+config A
+	def_bool y
+
+config B
+	def_bool y
+
+config C
+	bool "C"
+	default y
+	depends on $(expression)

@@ -1,0 +1,13 @@
+# Variables in the strings of a menu, a comment and a prompt.
+
+name = Network
+
+menu "$(name) drivers"
+
+comment "$(name) is experimental"
+
+config A
+	bool "Enable $(name)"
+	default y
+
+endmenu

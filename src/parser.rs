@@ -94,7 +94,7 @@ impl Parser {
     /// ```
     pub fn parse_str(&self, content: &str) -> Result<Kconfig, Error> {
         let file = self.kconfig_file(Path::new("Kconfig"));
-        parse(&file.preprocess_content(content.to_string()), file)
+        parse(content, file)
     }
 
     fn kconfig_file(&self, file: &Path) -> KconfigFile {

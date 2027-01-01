@@ -55,8 +55,12 @@ const EXPECTED_FAILURES: &[(&str, &[&str])] = &[
     ("ext-transitional", &["uboot", "coreboot", "zephyr"]),
     ("macro-environment-bare", &["linux", "uboot"]),
     ("macro-error-function", ALL),
+    ("macro-keyword", ALL),
     ("macro-python-function", ALL),
+    ("macro-statement", ALL),
     ("macro-undefined", ALL),
+    ("macro-undefined-value", ALL),
+    ("macro-unquoted-prompt", &["linux", "coreboot", "zephyr"]),
     ("macro-user-function", ALL),
     ("macro-variables", ALL),
 ];
