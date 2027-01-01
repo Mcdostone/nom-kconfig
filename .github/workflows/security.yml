@@ -87,7 +87,7 @@ jobs:
         with:
           persist-credentials: false
       - name: actionlint
-        uses: raven-actions/actionlint@963d4779ef039e217e5d0e6fd73ce9ab7764e493
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816
         continue-on-error: true
 
   zizmor:
