@@ -1,3 +1,18 @@
+## What's Changed in 0.15.0
+* Release 0.15.0 by @Mcdostone in [#217](https://github.com/Mcdostone/nom-kconfig/pull/217)
+* test: add a compat scenario for prompts without quotes by @Mcdostone
+* fix: do not parse a comment after a type as a prompt by @Mcdostone
+* test: parse PX4 in the integration tests by @Mcdostone
+* feat: keep the selected view in the playground link by @Mcdostone
+* build(deps): bump walkdir from 2.5.1 to 3.1.1 by @dependabot[bot]
+* build(deps): bump CodSpeedHQ/action from 5.8.1 to 5.8.3 by @dependabot[bot]
+* build(deps): bump actions/attest from 4.2.0 to 4.2.2 by @dependabot[bot]
+* build(deps): bump taiki-e/install-action from 2.86.7 to 2.91.8 by @dependabot[bot] in [#223](https://github.com/Mcdostone/nom-kconfig/pull/223)
+* build(deps): bump raven-actions/actionlint from 2.1.0 to 2.3.0 by @dependabot[bot] in [#222](https://github.com/Mcdostone/nom-kconfig/pull/222)
+* Changelog for v0.14.0 by @github-actions[bot] in [#216](https://github.com/Mcdostone/nom-kconfig/pull/216)
+
+**Full Changelog**: https://github.com/Mcdostone/nom-kconfig/compare/v0.14.0...v0.15.0
+
 ## What's Changed in 0.14.0
 * release 0.14.0 by @Mcdostone in [#191](https://github.com/Mcdostone/nom-kconfig/pull/191)
 * chore: ignore the .claude directory by @Mcdostone
