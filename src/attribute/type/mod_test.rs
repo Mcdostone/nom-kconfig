@@ -197,8 +197,8 @@ fn test_type_to_string() {
 }
 
 #[test]
-#[cfg(all(feature = "kconfiglib", feature = "display"))]
-fn test_kconfiglib_type_to_string() {
+#[cfg(feature = "display")]
+fn test_def_type_to_string() {
     assert_eq!(
         "def_int 34",
         Type::DefInt(Expression::Term(AndExpression::Term(Term::Atom(
@@ -265,7 +265,6 @@ fn test_config_type_to_string() {
 
 /// https://github.com/zephyrproject-rtos/zephyr/blob/e2a556ff64170573f21a7e4d21fcb6286f5fb8eb/modules/hostap/Kconfig#L40
 #[test]
-#[cfg(feature = "kconfiglib")]
 fn test_parse_def_int() {
     assert_parsing_eq!(
         parse_type,
@@ -284,7 +283,6 @@ fn test_parse_def_int() {
 
 /// https://github.com/zephyrproject-rtos/zephyr/blob/e2a556ff64170573f21a7e4d21fcb6286f5fb8eb/share/sysbuild/Kconfig#L16
 #[test]
-#[cfg(feature = "kconfiglib")]
 fn test_parse_def_hex() {
     assert_parsing_eq!(
         parse_type,
@@ -303,7 +301,6 @@ fn test_parse_def_hex() {
 
 /// https://github.com/zephyrproject-rtos/zephyr/blob/e2a556ff64170573f21a7e4d21fcb6286f5fb8eb/share/sysbuild/Kconfig#L16
 #[test]
-#[cfg(feature = "kconfiglib")]
 fn test_parse_def_string() {
     assert_parsing_eq!(
         parse_type,

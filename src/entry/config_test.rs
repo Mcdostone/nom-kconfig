@@ -2,8 +2,10 @@ use crate::{
     assert_parsing_eq,
     attribute::{
         depends_on::DependsOn,
+        r#macro::Macro,
         r#type::{ConfigType, Type},
-        AndExpression, Atom, DefaultAttribute, Expression, Term,
+        AndExpression, Atom, DefaultAttribute, Expression, ExpressionToken, FunctionCall,
+        Parameter, Term,
     },
     entry::{parse_config, Config},
     symbol::{ConstantSymbol, Symbol},
@@ -170,6 +172,39 @@ fn test_parse_config_bootparam_string() {
                         r#if: None,
                     }),
                 )
+            }
+        ))
+    )
+}
+
+#[test]
+fn test_parse_config_def_string_quoted_function() {
+    let input = r#"config CC_OPT_ZERO_INIT_PADDING_BITS
+	def_string "$(cc-option-str,-fzero-init-padding-bits=all)""#;
+    assert_parsing_eq!(
+        parse_config,
+        input,
+        Ok((
+            "",
+            Config {
+                symbol: "CC_OPT_ZERO_INIT_PADDING_BITS".to_string(),
+                attributes: vec!(Attribute::Type(ConfigType {
+                    r#type: Type::DefString(Expression::Term(AndExpression::Term(Term::Atom(
+                        Atom::Macro(Macro::FunctionCall(FunctionCall {
+                            name: "cc-option-str".to_string(),
+                            parameters: vec!(Parameter {
+                                tokens: vec!(
+                                    ExpressionToken::Literal(
+                                        "-fzero-init-padding-bits".to_string()
+                                    ),
+                                    ExpressionToken::Literal("=".to_string()),
+                                    ExpressionToken::Literal("all".to_string()),
+                                )
+                            })
+                        }))
+                    )))),
+                    r#if: None
+                }))
             }
         ))
     )
