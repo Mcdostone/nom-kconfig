@@ -1,9 +1,10 @@
 use crate::{
     assert_parsing_eq,
-    attribute::{
-        parse_range, range::RangeBound, AndExpression, Atom, Expression, ExpressionToken,
-        FunctionCall, Parameter, Range, Term,
-    },
+    attribute::{parse_range, range::RangeBound, ExpressionToken, FunctionCall, Parameter, Range},
+};
+#[cfg(feature = "display")]
+use crate::{
+    attribute::{AndExpression, Atom, Expression, Term},
     symbol::Symbol,
     KconfigInput,
 };
@@ -24,6 +25,7 @@ fn test_parse_range() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_parse_range_to_string() {
     assert_eq!(
@@ -49,6 +51,7 @@ fn test_parse_range_to_string() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_range_bound_to_string() {
     assert_eq!(RangeBound::Hex("0xff".to_string()).to_string(), "0xff");

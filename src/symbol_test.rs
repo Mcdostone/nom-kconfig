@@ -38,6 +38,7 @@ fn test_parse_non_constant_symbol() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_symbol_to_string() {
     assert_eq!(Symbol::NonConstant("KVM".to_string()).to_string(), "KVM");

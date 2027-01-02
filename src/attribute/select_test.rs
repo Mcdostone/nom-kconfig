@@ -1,6 +1,10 @@
 use crate::{
     assert_parsing_eq,
-    attribute::{parse_select, AndExpression, Atom, Expression, Select, Term},
+    attribute::{parse_select, Select},
+};
+#[cfg(feature = "display")]
+use crate::{
+    attribute::{AndExpression, Atom, Expression, Term},
     Symbol,
 };
 
@@ -19,6 +23,7 @@ fn test_parse_select() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_select_to_string() {
     assert_eq!(

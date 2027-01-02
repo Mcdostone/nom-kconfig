@@ -169,6 +169,7 @@ fn test_parse_def_tristate() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_type_to_string() {
     assert_eq!(
@@ -196,7 +197,7 @@ fn test_type_to_string() {
 }
 
 #[test]
-#[cfg(feature = "kconfiglib")]
+#[cfg(all(feature = "kconfiglib", feature = "display"))]
 fn test_kconfiglib_type_to_string() {
     assert_eq!(
         "def_int 34",
@@ -238,6 +239,7 @@ fn test_type_with_prompt() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_config_type_to_string() {
     assert_eq!(

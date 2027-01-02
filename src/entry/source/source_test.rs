@@ -76,9 +76,22 @@ fn test_parse_source_glob_not_supported_without_feature() {
     assert!(res.is_err())
 }
 
-#[cfg(feature = "glob-wildcard")]
+#[cfg(all(feature = "glob-wildcard", not(feature = "kconfiglib")))]
 #[test]
-fn test_parse_source_glob_no_match_fails_with_feature() {
+fn test_parse_source_glob_no_match_fails() {
+    let res = parse_source(KconfigInput::new_extra(
+        "source glob-fixtures/does-not-exist-*.Kconfig",
+        KconfigFile {
+            root_dir: PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests"),
+            ..Default::default()
+        },
+    ));
+    assert!(res.is_err())
+}
+
+#[cfg(feature = "kconfiglib")]
+#[test]
+fn test_parse_source_glob_no_match_is_ignored_with_kconfiglib() {
     let res = parse_source(KconfigInput::new_extra(
         "source glob-fixtures/does-not-exist-*.Kconfig",
         KconfigFile {

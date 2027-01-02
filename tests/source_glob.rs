@@ -1,7 +1,9 @@
+#[cfg(feature = "glob-wildcard")]
 use std::path::PathBuf;
 
 #[cfg(feature = "glob-wildcard")]
 use nom_kconfig::{entry::config::Config, Entry};
+#[cfg(feature = "glob-wildcard")]
 use nom_kconfig::{error::Error, parse_kconfig, Kconfig, KconfigFile, KconfigInput};
 
 #[cfg(feature = "glob-wildcard")]
@@ -56,6 +58,7 @@ fn test_source_literal_path_works_with_glob_feature() {
     );
 }
 
+#[cfg(feature = "glob-wildcard")]
 fn parse_test_file(file_name: &str) -> (String, Result<(KconfigInput<'_>, Kconfig), Error>) {
     let tests_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
     let input_file = tests_dir.join("glob-fixtures").join(file_name);

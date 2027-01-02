@@ -30,6 +30,7 @@ fn test_parse_option_allnoconfig_y() {
     assert_parsing_eq!(parse_option, input, Ok(("", OptionValues::AllNoConfigY)))
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn option_to_string() {
     assert_eq!(OptionValues::AllNoConfigY.to_string(), "allnoconfig_y");

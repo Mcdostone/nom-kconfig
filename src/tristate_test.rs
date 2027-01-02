@@ -1,5 +1,7 @@
+#[cfg(feature = "display")]
 use crate::tristate::Tristate;
 
+#[cfg(feature = "display")]
 #[test]
 fn test_tristate_to_string() {
     assert_eq!(Tristate::Yes.to_string(), "y");

@@ -3,7 +3,7 @@ use crate::{
     attribute::{depends_on::DependsOn, parse_depends_on, AndExpression, Atom, Expression, Term},
     symbol::Symbol,
 };
-#[cfg(feature = "glob-wildcard")]
+
 use crate::{
     attribute::{expression::CompareOperand, CompareExpression, CompareOperator},
     symbol::ConstantSymbol,
@@ -133,6 +133,7 @@ fn test_parse_depends_on_with_if_condition() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_depends_on_to_string() {
     assert_eq!(

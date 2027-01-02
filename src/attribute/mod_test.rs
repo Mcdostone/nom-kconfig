@@ -1,6 +1,7 @@
 use crate::attribute::depends_on::DependsOn;
 use crate::attribute::expression::CompareOperand;
 use crate::attribute::parse_attributes;
+#[cfg(feature = "display")]
 use crate::attribute::r#type::{ConfigType, Type};
 use crate::attribute::range::RangeBound;
 use crate::attribute::{
@@ -163,6 +164,7 @@ fn test_parse_attributes() {
     );
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_attributes_to_string() {
     let expression = Expression::Term(AndExpression::Term(Term::Atom(Atom::Symbol(
