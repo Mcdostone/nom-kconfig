@@ -47,15 +47,12 @@ fn parse_type_inner(input: KconfigInput) -> IResult<KconfigInput, Attribute> {
                 map(preceded(tag("def_tristate"), ws(parse_expression)), |e| {
                     Type::DefTristate(e)
                 }),
-                #[cfg(feature = "kconfiglib")]
                 map(preceded(tag("def_int"), ws(parse_expression)), |e| {
                     Type::DefInt(e)
                 }),
-                #[cfg(feature = "kconfiglib")]
                 map(preceded(tag("def_hex"), ws(parse_expression)), |e| {
                     Type::DefHex(e)
                 }),
-                #[cfg(feature = "kconfiglib")]
                 map(preceded(tag("def_string"), ws(parse_expression)), |e| {
                     Type::DefString(e)
                 }),
@@ -83,11 +80,8 @@ pub enum Type {
     Int(Option<String>),
     DefBool(Expression),
     DefTristate(Expression),
-    #[cfg(feature = "kconfiglib")]
     DefInt(Expression),
-    #[cfg(feature = "kconfiglib")]
     DefHex(Expression),
-    #[cfg(feature = "kconfiglib")]
     DefString(Expression),
 }
 
@@ -126,11 +120,8 @@ impl Display for Type {
             Type::Int(prompt) => fmt_type(f, "int", prompt),
             Type::DefBool(v) => write!(f, "def_bool {}", v),
             Type::DefTristate(v) => write!(f, "def_tristate {}", v),
-            #[cfg(feature = "kconfiglib")]
             Type::DefInt(v) => write!(f, "def_int {}", v),
-            #[cfg(feature = "kconfiglib")]
             Type::DefHex(v) => write!(f, "def_hex {}", v),
-            #[cfg(feature = "kconfiglib")]
             Type::DefString(v) => write!(f, "def_string {}", v),
         }
     }
