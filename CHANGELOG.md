@@ -1,3 +1,13 @@
+## What's Changed in 0.16.0
+* Release version v0.16.0 by @Mcdostone in [#227](https://github.com/Mcdostone/nom-kconfig/pull/227)
+* test: guard some tests with features by @Mcdostone
+* fix: do not expand variables used in function calls as parameters by @Mcdostone
+* ci: allow semver-checks to find breaking changes, even with recent releases by @Mcdostone
+* chore: Release version v0.16.0 by @Mcdostone
+* Changelog for v0.15.0 by @github-actions[bot] in [#224](https://github.com/Mcdostone/nom-kconfig/pull/224)
+
+**Full Changelog**: https://github.com/Mcdostone/nom-kconfig/compare/v0.15.0...v0.16.0
+
 ## What's Changed in 0.15.0
 * Release 0.15.0 by @Mcdostone in [#217](https://github.com/Mcdostone/nom-kconfig/pull/217)
 * test: add a compat scenario for prompts without quotes by @Mcdostone
