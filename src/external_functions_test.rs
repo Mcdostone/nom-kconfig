@@ -50,6 +50,7 @@ fn parse(content: &str) -> Vec<Entry> {
     try_parse(content).unwrap().entries
 }
 
+#[cfg(any(feature = "display", feature = "kconfiglib"))]
 fn symbols(entries: &[Entry]) -> Vec<&str> {
     entries
         .iter()
@@ -268,6 +269,7 @@ fn test_multiline_macros() {
 }
 
 #[test]
+#[cfg(feature = "display")]
 fn test_unknown_functions_are_left_untouched() {
     let content =
         "config A\n\tdef_bool $(dt_compat_enabled,foo)\n\tdefault y if $(normalize,$(shell,ls))\n";
@@ -295,6 +297,7 @@ fn test_unknown_functions_are_left_untouched() {
 }
 
 #[test]
+#[cfg(feature = "display")]
 /// https://github.com/zephyrproject-rtos/zephyr/blob/main/drivers/ethernet/Kconfig.sam_gmac
 fn test_variables_using_unknown_functions_are_left_untouched() {
     let content = "QUEUES := $(dt_node_int_prop_int,$(PATH),num-queues)\nconfig A\n\tint\n\trange 1 $(QUEUES)\n";

@@ -1,6 +1,8 @@
+use crate::assert_parsing_eq;
+use crate::attribute::parse_prompt_value;
+#[cfg(feature = "display")]
 use crate::{
-    assert_parsing_eq,
-    attribute::{parse_prompt_value, AndExpression, Atom, Expression, Prompt, Term},
+    attribute::{AndExpression, Atom, Expression, Prompt, Term},
     Symbol,
 };
 
@@ -43,6 +45,7 @@ fn test_parse_prompt_no_quote_is_a_single_word() {
     }
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_prompt_to_string() {
     assert_eq!(

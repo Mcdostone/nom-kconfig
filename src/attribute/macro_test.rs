@@ -15,6 +15,7 @@ fn test_parse_macro_double_quoted() {
     );
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_macro_to_string() {
     let variable = Macro::Variable("SRCARCH".to_string());

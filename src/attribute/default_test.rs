@@ -82,6 +82,7 @@ fn test_parse_default_ambigus() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_default_attribute_to_string() {
     assert_eq!(

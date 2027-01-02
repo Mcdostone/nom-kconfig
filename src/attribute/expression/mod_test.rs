@@ -230,6 +230,7 @@ fn test_parse_expression_number_and() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_expression_to_string() {
     assert_eq!(
@@ -382,6 +383,7 @@ fn test_expression_constant_and_non_constant() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_compare_expression_with_macro_to_string() {
     assert_eq!(

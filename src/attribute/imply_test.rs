@@ -1,6 +1,8 @@
+#[cfg(feature = "display")]
+use crate::attribute::{AndExpression, Atom, Expression, Term};
 use crate::{
     assert_parsing_eq,
-    attribute::{parse_imply, AndExpression, Atom, Expression, Imply, Term},
+    attribute::{parse_imply, Imply},
     symbol::Symbol,
 };
 
@@ -19,6 +21,7 @@ fn test_parse_imply() {
     )
 }
 
+#[cfg(feature = "display")]
 #[test]
 fn test_imply_to_string() {
     assert_eq!(

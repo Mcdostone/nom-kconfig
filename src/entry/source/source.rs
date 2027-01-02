@@ -49,11 +49,11 @@ pub fn parse_source(input: KconfigInput) -> IResult<KconfigInput, Source> {
         let source_kconfig_file = input.extra.new_source_file(PathBuf::from(file));
         let (variables, source) = parse_source_kconfig(input.clone(), source_kconfig_file)?;
         input.extra.add_local_vars(variables);
-        return Ok((
+        Ok((
             input,
             Source {
                 kconfigs: vec![source],
             },
-        ));
+        ))
     }
 }

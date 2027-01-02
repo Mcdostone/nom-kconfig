@@ -24,8 +24,10 @@ pub use self::{
     rsource::parse_rsource, rsource::RSource,
 };
 pub use source::{parse_source, Source};
-#[cfg(feature = "debug")]
-use tracing::{debug, error};
+#[cfg(all(feature = "debug", feature = "glob-wildcard"))]
+use tracing::debug;
+#[cfg(all(feature = "debug", feature = "kconfiglib"))]
+use tracing::error;
 
 use crate::{
     expand::expand_line,
@@ -47,8 +49,8 @@ mod source_test;
 
 #[cfg(feature = "glob-wildcard")]
 enum JoinPathMode {
+    #[cfg(feature = "kconfiglib")]
     Relative,
-
     Root,
 }
 
@@ -81,6 +83,18 @@ fn parse_source_kconfig(
     input: KconfigInput,
     source_kconfig_file: KconfigFile,
 ) -> Result<(HashMap<String, String>, Kconfig), nom::Err<Error<KconfigInput>>> {
+    // A path with a macro that could not be expanded, like an undefined variable, can't be read.
+    let path = source_kconfig_file.full_path().display().to_string();
+    if path.contains("$(") || path.contains("${") {
+        return Ok((
+            HashMap::new(),
+            Kconfig {
+                file: path,
+                entries: vec![],
+            },
+        ));
+    }
+
     let source_content = source_kconfig_file
         .read_to_string()
         .map_err(|_| nom::Err::Error(Error::from_error_kind(input.clone(), ErrorKind::Fail)));
@@ -117,44 +131,37 @@ fn parse_source_kconfig(
         source_kconfig_file.clone(),
     )) {
         Ok((d, kconfig)) => Ok(((*d.extra.local_vars).clone(), kconfig)),
-        Err(e) => {
-            //debug!("Variables are {:?}", input.extra.vars());
-            //error!(
-            //    "Failed to parse source file '{}'",
-            //    source_kconfig_file.full_path().display(),
-            //);
-            match e {
-                nom::Err::Incomplete(needed) => {
-                    return Err(nom::Err::Incomplete(needed));
-                }
-                nom::Err::Error(e) => {
-                    return Err(nom::Err::Error(Error::new(
-                        unsafe {
-                            KconfigInput::new_from_raw_offset(
-                                e.input.location_offset(),
-                                e.input.location_line(),
-                                String::leak(e.input.fragment().to_string()),
-                                e.input.extra,
-                            )
-                        },
-                        e.code,
-                    )))
-                }
-                nom::Err::Failure(e) => {
-                    return Err(nom::Err::Failure(Error::new(
-                        unsafe {
-                            KconfigInput::new_from_raw_offset(
-                                e.input.location_offset(),
-                                e.input.location_line(),
-                                String::leak(e.input.fragment().to_string()),
-                                e.input.extra,
-                            )
-                        },
-                        e.code,
-                    )));
-                }
+        Err(e) => match e {
+            nom::Err::Incomplete(needed) => {
+                return Err(nom::Err::Incomplete(needed));
             }
-        }
+            nom::Err::Error(e) => {
+                return Err(nom::Err::Error(Error::new(
+                    unsafe {
+                        KconfigInput::new_from_raw_offset(
+                            e.input.location_offset(),
+                            e.input.location_line(),
+                            String::leak(e.input.fragment().to_string()),
+                            e.input.extra,
+                        )
+                    },
+                    e.code,
+                )))
+            }
+            nom::Err::Failure(e) => {
+                return Err(nom::Err::Failure(Error::new(
+                    unsafe {
+                        KconfigInput::new_from_raw_offset(
+                            e.input.location_offset(),
+                            e.input.location_line(),
+                            String::leak(e.input.fragment().to_string()),
+                            e.input.extra,
+                        )
+                    },
+                    e.code,
+                )));
+            }
+        },
     };
     x
 }
@@ -167,6 +174,7 @@ fn expand_source_files<'a>(
 ) -> Result<Vec<PathBuf>, nom::Err<Error<KconfigInput<'a>>>> {
     let mut expanded_files = Vec::new();
     let prefix_path = match mode {
+        #[cfg(feature = "kconfiglib")]
         JoinPathMode::Relative => input.extra.full_path().parent().unwrap().to_path_buf(),
         JoinPathMode::Root => input.extra.root_dir.clone(),
     };
